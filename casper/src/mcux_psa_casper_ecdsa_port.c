@@ -17,19 +17,27 @@
 #include "mcux_psa_casper_ecp_port.h"
 
 #include "mbedtls/private_access.h"
+#if defined(TF_PSA_CRYPTO_CONFIG_FILE)
+#include "tf-psa-crypto/build_info.h"
+#include "mbedtls/private/error_common.h"
+#else
 #include "mbedtls/build_info.h"
+#include "mbedtls/error.h"
+#endif
 #include "mbedtls/platform.h"
-#if defined(MBEDTLS_VERSION_NUMBER) && (MBEDTLS_VERSION_NUMBER >= 0x04000000)
+#if (defined(MBEDTLS_VERSION_NUMBER) && (MBEDTLS_VERSION_NUMBER >= 0x04000000)) || \
+    (defined(TF_PSA_CRYPTO_VERSION_NUMBER) && (TF_PSA_CRYPTO_VERSION_NUMBER >= 0x01020000))
 #include "mbedtls/private/ecdsa.h"
 #include "mbedtls/private/ecp.h"
 #else
 #include "mbedtls/ecdsa.h"
 #include "mbedtls/ecp.h"
 #endif
-#include "mbedtls/error.h"
+
 #include "mcux_psa_util_wrapcheck_static_inline.h"
 
-#if defined(MBEDTLS_VERSION_NUMBER) && (MBEDTLS_VERSION_NUMBER >= 0x04000000)
+#if (defined(MBEDTLS_VERSION_NUMBER) && (MBEDTLS_VERSION_NUMBER >= 0x04000000)) || \
+    (defined(TF_PSA_CRYPTO_VERSION_NUMBER) && (TF_PSA_CRYPTO_VERSION_NUMBER >= 0x01020000))
 #include "mbedtls/private/hmac_drbg.h"
 #include "mbedtls/private/bignum.h"
 #else

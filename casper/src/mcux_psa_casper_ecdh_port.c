@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 NXP
+ * Copyright 2025-2026 NXP
  *
  * SPDX-License-Identifier: Apache-2.0 OR GPL-2.0-or-later
  */
@@ -23,9 +23,16 @@
 #include "psa_crypto_ecp.h"
 
 #include "mbedtls/private_access.h"
+#if defined(TF_PSA_CRYPTO_CONFIG_FILE)
+#include "tf-psa-crypto/build_info.h"
+#include "mbedtls/private/error_common.h"
+#else
 #include "mbedtls/build_info.h"
-#include "mbedtls/platform.h"
 #include "mbedtls/error.h"
+#endif
+
+#include "mbedtls/platform.h"
+
 #include "mbedtls/psa_util.h"
 #include "psa_util_internal.h"
 

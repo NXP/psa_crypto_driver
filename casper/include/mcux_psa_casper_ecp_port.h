@@ -13,11 +13,15 @@
 
 #include "mbedtls/private_access.h"
 
+#if defined(TF_PSA_CRYPTO_CONFIG_FILE)
+#include "tf-psa-crypto/build_info.h"
+#else
 #include "mbedtls/build_info.h"
+#endif
 
 #include "fsl_casper.h"
-#include "mbedtls/build_info.h"
-#if defined(MBEDTLS_VERSION_NUMBER) && (MBEDTLS_VERSION_NUMBER >= 0x04000000)
+#if (defined(MBEDTLS_VERSION_NUMBER) && (MBEDTLS_VERSION_NUMBER >= 0x04000000)) || \
+    (defined(TF_PSA_CRYPTO_VERSION_NUMBER) && (TF_PSA_CRYPTO_VERSION_NUMBER >= 0x01020000))
 #include "mbedtls/private/ecp.h"
 #else
 #include "mbedtls/ecp.h"

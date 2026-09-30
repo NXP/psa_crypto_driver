@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 NXP
+ * Copyright 2025-2026 NXP
  *
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -13,17 +13,24 @@
  *
  */
 
+#if !defined(TF_PSA_CRYPTO_CONFIG_FILE)
 #if !defined(MBEDTLS_CONFIG_FILE)
 #include "mbedtls/config.h"
 #else
 #include MBEDTLS_CONFIG_FILE
 #endif
+#endif
 
+#if defined(TF_PSA_CRYPTO_CONFIG_FILE)
+#include "tf-psa-crypto/build_info.h"
+#else
 #include "mbedtls/build_info.h"
+#endif
 
 #include "mcux_psa_hashcrypt_entropy.h"
 
-#if defined(MBEDTLS_VERSION_NUMBER) && (MBEDTLS_VERSION_NUMBER >= 0x04000000) && !defined(__ZEPHYR__)
+#if ((defined(MBEDTLS_VERSION_NUMBER) && (MBEDTLS_VERSION_NUMBER >= 0x04000000)) || \
+    (defined(TF_PSA_CRYPTO_VERSION_NUMBER) && (TF_PSA_CRYPTO_VERSION_NUMBER >= 0x01020000))) && !defined(__ZEPHYR__)
 #include "psa/crypto_driver_random.h"
 #endif /* defined(MBEDTLS_VERSION_NUMBER) && (MBEDTLS_VERSION_NUMBER >= 0x04000000) && !defined(__ZEPHYR__) */
 
@@ -209,7 +216,8 @@ psa_status_t mcux_psa_hashcrypt_entropy_get(uint32_t flags,
 
 /** @} */ // end of psa_entropy
 
-#if defined(MBEDTLS_VERSION_NUMBER) && (MBEDTLS_VERSION_NUMBER >= 0x04000000) && !defined(__ZEPHYR__)
+#if ((defined(MBEDTLS_VERSION_NUMBER) && (MBEDTLS_VERSION_NUMBER >= 0x04000000)) || \
+    (defined(TF_PSA_CRYPTO_VERSION_NUMBER) && (TF_PSA_CRYPTO_VERSION_NUMBER >= 0x01020000))) && !defined(__ZEPHYR__)
 int mbedtls_platform_get_entropy(psa_driver_get_entropy_flags_t flags,
                                  size_t *estimate_bits,
                                  unsigned char *output, size_t output_size)

@@ -17,7 +17,11 @@
 #include "mcux_psa_hashcrypt_common_cipher.h"
 
 /* To be able to include the PSA style configuration */
+#if defined(TF_PSA_CRYPTO_CONFIG_FILE)
+#include "tf-psa-crypto/build_info.h"
+#else
 #include "mbedtls/build_info.h"
+#endif
 #include "mbedtls/platform.h"
 
 psa_status_t hashcrypt_cipher_encrypt(const psa_key_attributes_t *attributes,

@@ -13,7 +13,12 @@
  *
  */
 
+#if defined(TF_PSA_CRYPTO_CONFIG_FILE)
+#include "mbedtls/private/error_common.h"
+#else
 #include "mbedtls/error.h"
+#endif
+
 #include "mbedtls/private_access.h"
 
 #include <psa/crypto.h>

@@ -7,7 +7,12 @@
 #define MBEDTLS_DECLARE_PRIVATE_IDENTIFIERS
 
 #include "mbedtls/private_access.h"
+
+#if defined(TF_PSA_CRYPTO_CONFIG_FILE)
+#include "tf-psa-crypto/build_info.h"
+#else
 #include "mbedtls/build_info.h"
+#endif
 #include "mbedtls/platform.h"
 #include "fsl_casper.h"
 #include "fsl_power.h"
