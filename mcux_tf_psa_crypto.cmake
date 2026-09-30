@@ -5,6 +5,13 @@
 
 # TF-PSA-Crypto Core #
 if(CONFIG_MCUX_COMPONENT_middleware.mbedtls.tf_psa_crypto)
+    mcux_add_iar_configuration(
+        CC  "--diag_suppress=Pe111,Pe546,Pe188,Pe1215,Pa217"
+        CX  "--diag_suppress=Pe111,Pe546,Pe188,Pe1215,Pa217"
+    )
+    mcux_add_armgcc_configuration(
+        CC  "-fomit-frame-pointer -Wno-unused-function"
+    )
     mcux_add_source(
         SOURCES # Sources
                 core/alignment.h
@@ -155,6 +162,9 @@ endif()
 
 # TF-PSA-Crypto Builtin driver #
 if(CONFIG_MCUX_COMPONENT_middleware.mbedtls.tf_psa_crypto.builtin_driver)
+    mcux_add_armgcc_configuration(
+        CC  "-fomit-frame-pointer"
+    )
     mcux_add_source(
         SOURCES # Sources
                 src/aes.c
@@ -278,6 +288,23 @@ if(CONFIG_MCUX_COMPONENT_middleware.mbedtls.tf_psa_crypto.builtin_driver)
     )
 endif()
 
+# TF-PSA-Crypto p256-m driver #
+if(CONFIG_MCUX_COMPONENT_middleware.mbedtls.tf_psa_crypto.driver_p256m)
+    mcux_add_source(
+        SOURCES # Sources
+                p256-m_driver_entrypoints.c
+                p256-m_driver_entrypoints.h
+                p256-m/p256-m.c
+                p256-m/p256-m.h
+        BASE_PATH ${SdkRootDirPath}/middleware/mbedtls/tf-psa-crypto/drivers/p256-m
+    )
+    mcux_add_include(
+        INCLUDES .
+                 p256-m
+        BASE_PATH ${SdkRootDirPath}/middleware/mbedtls/tf-psa-crypto/drivers/p256-m
+    )
+endif()
+
 # TF-PSA-Crypto default config file #
 if(CONFIG_MCUX_COMPONENT_middleware.mbedtls.tf_psa_crypto.default_config)
     mcux_add_macro(
@@ -291,5 +318,96 @@ if(CONFIG_MCUX_COMPONENT_middleware.mbedtls.tf_psa_crypto.default_config)
     mcux_add_include(
         INCLUDES configs
         BASE_PATH ${SdkRootDirPath}/components/psa_crypto_driver/
+    )
+endif()
+
+if(CONFIG_MCUX_COMPONENT_middleware.mbedtls.tf_psa_crypto.ns_support)
+    mcux_add_iar_configuration(
+        CC  "--diag_suppress=Pe223,Pe144,Pe513"
+        CX  "--diag_suppress=Pe223,Pe144,Pe513"
+    )
+    mcux_add_source(
+        SOURCES # Sources
+            extras/md.c
+            extras/md_wrap.h
+            extras/pk.c
+            extras/pk_ecc.c
+            extras/pk_internal.h
+            extras/pk_rsa.c
+            extras/pk_wrap.c
+            extras/pk_wrap.h
+            extras/pkparse.c
+            extras/pkwrite.c
+            extras/pkwrite.h
+            utilities/asn1parse.c
+            utilities/asn1write.c
+            utilities/base64.c
+            utilities/base64_internal.h
+            utilities/constant_time.c
+            utilities/constant_time_impl.h
+            utilities/constant_time_internal.h
+            utilities/crypto_oid.h
+            utilities/oid.c
+            utilities/pkcs5.c
+            utilities/pem.c
+            platform/memory_buffer_alloc.c
+            platform/platform.c
+            platform/platform_util.c
+            platform/threading.c
+            platform/threading_internal.h
+            drivers/builtin/src/psa_util_internal.c
+            drivers/builtin/src/psa_util_internal.h
+            drivers/builtin/src/md_psa.h
+            drivers/builtin/src/bignum_core.h
+            core/psa_util.c
+            core/tf_psa_crypto_common.h
+            core/alignment.h
+            core/psa_crypto_core.h
+            core/tf_psa_crypto_platform_requirements.h
+            include/mbedtls/psa_util.h
+        BASE_PATH ${SdkRootDirPath}/middleware/mbedtls/tf-psa-crypto
+    )
+
+    mcux_add_include(
+        INCLUDES core
+                 extras
+                 platform
+                 utilities
+                 include
+                 drivers/builtin/src
+        BASE_PATH ${SdkRootDirPath}/middleware/mbedtls/tf-psa-crypto
+    )
+endif()
+
+# To be used with libraries that are built during tfm
+if(CONFIG_MCUX_COMPONENT_middleware.mbedtls.tf_psa_crypto.common_headers)
+    mcux_add_source(
+        SOURCES 
+        #need this file for crypto_configs
+        include/tf-psa-crypto/*.h
+        include/tf-psa-crypto/private/*.h
+        include/psa/*.h
+        include/mbedtls/*.h
+        include/mbedtls/private/*.h
+        drivers/builtin/include/mbedtls/*.h
+        drivers/builtin/include/mbedtls/private/*.h
+        BASE_PATH ${SdkRootDirPath}/middleware/mbedtls/tf-psa-crypto
+    )
+    mcux_add_include(
+        INCLUDES
+        drivers/builtin/include
+        include
+        include/tf-psa-crypto
+        BASE_PATH ${SdkRootDirPath}/middleware/mbedtls/tf-psa-crypto
+    )
+    # MCUX defines for key location propagation
+    mcux_add_source(
+        SOURCES # Sources
+                mcux_psa_defines.h
+        BASE_PATH ${SdkRootDirPath}/components/psa_crypto_driver
+    )
+    mcux_add_include(
+        INCLUDES .
+        BASE_PATH ${SdkRootDirPath}/components/psa_crypto_driver
     )
 endif()

@@ -9,6 +9,16 @@
     config MCUX_COMPONENT_middleware.mbedtls.tf_psa_crypto.builtin_driver
         bool "TF-PSA-Crypto driver builtin SW implementation"
 
+    config MCUX_COMPONENT_middleware.mbedtls.tf_psa_crypto.driver_p256m
+        bool "TF-PSA-Crypto driver builtin p256m implementation"
+
     config MCUX_COMPONENT_middleware.mbedtls.tf_psa_crypto.default_config
         default true if MCUX_COMPONENT_middleware.mbedtls.tf_psa_crypto
         bool "Default MCUX TF-PSA-Crypto configuration header"
+
+    config MCUX_COMPONENT_middleware.mbedtls.tf_psa_crypto.ns_support
+        bool "tf-psa-crypto parts to build mbedtls for non-secure apps"
+
+    config MCUX_COMPONENT_middleware.mbedtls.tf_psa_crypto.common_headers
+        bool "tf-psa-crypto common headers for standalone lib builds"
+
