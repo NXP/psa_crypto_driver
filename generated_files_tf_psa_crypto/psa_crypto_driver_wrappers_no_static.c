@@ -412,7 +412,7 @@ psa_status_t psa_driver_wrapper_export_public_key(
 
 
 #if (defined(PSA_CRYPTO_DRIVER_ELE_S1XX_4XX) )
-        case 0x000001:
+        case 0xC00002:
             return( ele_s1xx_4xx_opaque_export_public_key
             (attributes,
                             key_buffer,

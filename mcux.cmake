@@ -262,6 +262,21 @@ if (CONFIG_MCUX_COMPONENT_component.psa_crypto_driver.ele_s1xx_4xx_sd_nvm_mgr)
     )
 endif()
 
+if (CONFIG_MCUX_COMPONENT_component.psa_crypto_driver.ele_s1xx_4xx_littlefs_nvm_mgr)
+    mcux_add_source(
+        SOURCES ele_s1xx_4xx/src/common/mcux_psa_s1xx_4xx_littlefs_nvm_manager.c
+                ele_s1xx_4xx/include/common/mcux_psa_s1xx_4xx_littlefs_nvm_manager.h
+        BASE_PATH ${SdkRootDirPath}/components/psa_crypto_driver/
+    )
+    mcux_add_include(
+        INCLUDES ele_s1xx_4xx/include/common
+        BASE_PATH ${SdkRootDirPath}/components/psa_crypto_driver/
+    )
+    mcux_add_macro(
+        "-DPSA_ELE_S4XX_LFS_NVM_MANAGER=1"
+    )
+endif()
+
 if (CONFIG_MCUX_COMPONENT_component.psa_crypto_driver.ele_s1xx_4xx_opaque)
     mcux_add_source(
         SOURCES ele_s1xx_4xx/ele_s1xx_4xx_crypto_primitives.h

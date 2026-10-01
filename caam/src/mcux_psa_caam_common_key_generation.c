@@ -501,7 +501,7 @@ psa_status_t caam_common_generate_key(mcux_psa_caam_key_type_t caam_key_type,
         }
     } else if (PSA_KEY_TYPE_IS_UNSTRUCTURED(key_type)) {
 #if defined(PSA_WANT_KEY_TYPE_AES)
-        if (key_type == PSA_KEY_TYPE_AES) {
+        if (key_type == PSA_KEY_TYPE_AES && key_algo != PSA_ALG_CMAC) {
             if (caam_key_type == MCUX_PSA_CAAM_KEY_TYPE_NONE) {
                 err = caam_internal_aes_generate_key_transparent(attributes,
                                                                  key_buffer,

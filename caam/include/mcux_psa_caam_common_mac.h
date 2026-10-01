@@ -16,6 +16,8 @@
  *
  */
 
+#include "mcux_psa_caam_init.h"
+
 #include "psa/crypto.h"
 
 #ifdef __cplusplus
@@ -25,6 +27,7 @@ extern "C" {
 /*!
  * \brief Perform a MAC operation in a single step
  *
+ * \param[in]  caam_key_type   CAAM key encryption type.
  * \param[in]  attributes      Attributes for the key to be set
  * \param[in]  key_buffer      Buffer holding key material
  * \param[in]  key_buffer_size Size in bytes of the key
@@ -38,7 +41,8 @@ extern "C" {
  * \retval  PSA_SUCCESS on success. Error code from \ref psa_status_t on
  *          failure
  */
-psa_status_t caam_common_mac_compute(const psa_key_attributes_t *attributes,
+psa_status_t caam_common_mac_compute(mcux_psa_caam_key_type_t caam_key_type,
+                                     const psa_key_attributes_t *attributes,
                                      const uint8_t *key_buffer,
                                      size_t key_buffer_size,
                                      psa_algorithm_t alg,

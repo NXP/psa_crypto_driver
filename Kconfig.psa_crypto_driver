@@ -234,6 +234,18 @@
         select MCUX_COMPONENT_middleware.fatfs
         select MCUX_COMPONENT_component.ele_nvm_manager
 
+    config MCUX_COMPONENT_component.psa_crypto_driver.ele_s1xx_4xx_littlefs_nvm_mgr
+        bool "ELE S1xx/S4xx littlefs NVM Manager"
+        select MCUX_COMPONENT_component.psa_crypto_driver
+        select MCUX_COMPONENT_middleware.littlefs
+        select MCUX_COMPONENT_middleware.littlefs_mflash
+        select MCUX_COMPONENT_component.ele_nvm_manager
+        help
+          Store ELE NVM blobs in a dedicated littlefs partition placed right
+          after the LITTLEFS_START_ADDR region (override with
+          ELE_NVM_LITTLEFS_START_ADDR / ELE_NVM_LITTLEFS_BLOCK_COUNT).
+          Requires an mflash component (mflash_onchip or mflash_offchip).
+
     config MCUX_COMPONENT_component.psa_crypto_driver.ele_s1xx_4xx_opaque
         bool "ELE S1xx/S4xx Opaque"
         select MCUX_COMPONENT_component.psa_crypto_driver

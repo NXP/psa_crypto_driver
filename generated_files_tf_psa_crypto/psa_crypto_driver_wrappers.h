@@ -5554,6 +5554,14 @@ static inline psa_status_t psa_driver_wrapper_mac_compute(
             if( status != PSA_ERROR_NOT_SUPPORTED )
                 return( status );
 #endif /* PSA_CRYPTO_DRIVER_TEST */
+#if defined(PSA_CRYPTO_DRIVER_CAAM)
+            status = caam_common_mac_compute(
+                MCUX_PSA_CAAM_KEY_TYPE_NONE,
+                attributes, key_buffer, key_buffer_size, alg,
+                input, input_length,
+                mac, mac_size, mac_length );
+            return( status );
+#endif /* PSA_CRYPTO_DRIVER_CAAM */
 #if defined(PSA_CRYPTO_DRIVER_SGI)
             status = sgi_mac_compute( attributes, key_buffer, key_buffer_size, alg,
                                       input, input_length,
@@ -5620,6 +5628,7 @@ static inline psa_status_t psa_driver_wrapper_mac_compute(
 #if defined(PSA_CRYPTO_DRIVER_CAAM)
         case PSA_CRYPTO_CAAM_LOCATION:
             status = caam_common_mac_compute(
+                (mcux_psa_caam_key_type_t)PSA_CRYPTO_DRIVER_CAAM_OPAQUE,
                 attributes, key_buffer, key_buffer_size, alg,
                 input, input_length,
                 mac, mac_size, mac_length );

@@ -1,5 +1,5 @@
 /*
- * Copyright 2022-2023,2025 NXP
+ * Copyright 2022-2023,2025-2026 NXP
  *
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -20,7 +20,8 @@
 
 #include "fsl_s3mu.h"    /* Messaging unit driver */
 
-#if defined(CONFIG_PSA_ELE_S4XX_NVM_MANAGER) || defined(PSA_ELE_S4XX_SD_NVM_MANAGER)
+#if defined(CONFIG_PSA_ELE_S4XX_NVM_MANAGER) || defined(PSA_ELE_S4XX_SD_NVM_MANAGER) || \
+    defined(PSA_ELE_S4XX_LFS_NVM_MANAGER)
 #include "ele_nvm_manager.h"
 #endif
 
@@ -30,6 +31,10 @@
 
 #if defined(PSA_ELE_S4XX_SD_NVM_MANAGER)
 #include "mcux_psa_s1xx_4xx_sdmmc_nvm_manager.h"
+#endif
+
+#if defined(PSA_ELE_S4XX_LFS_NVM_MANAGER)
+#include "mcux_psa_s1xx_4xx_littlefs_nvm_manager.h"
 #endif
 
 #if defined(MBEDTLS_PSA_ITS_FILE_FATFS)
@@ -134,9 +139,10 @@ status_t CRYPTO_InitHardware(void)
 {
     status_t result     = kStatus_Fail;
     uint32_t trng_state = 0u;
-#if defined(CONFIG_PSA_ELE_S4XX_NVM_MANAGER) || defined(PSA_ELE_S4XX_SD_NVM_MANAGER)
+#if defined(CONFIG_PSA_ELE_S4XX_NVM_MANAGER) || defined(PSA_ELE_S4XX_SD_NVM_MANAGER) || \
+    defined(PSA_ELE_S4XX_LFS_NVM_MANAGER)
     ele_nvm_manager_t manager;
-#endif /* CONFIG_PSA_ELE_S4XX_NVM_MANAGER || PSA_ELE_S4XX_SD_NVM_MANAGER */
+#endif /* CONFIG_PSA_ELE_S4XX_NVM_MANAGER || PSA_ELE_S4XX_SD_NVM_MANAGER || PSA_ELE_S4XX_LFS_NVM_MANAGER */
 
 #if defined(__ZEPHYR__) && (CONFIG_PSA_ELE_S4XX_NVM_MANAGER)
     manager.nvm_read = zephyr_settings_read;
@@ -144,6 +150,9 @@ status_t CRYPTO_InitHardware(void)
 #elif defined(PSA_ELE_S4XX_SD_NVM_MANAGER)
     manager.nvm_read = sd_file_read;
     manager.nvm_write = sd_file_write;
+#elif defined(PSA_ELE_S4XX_LFS_NVM_MANAGER)
+    manager.nvm_read = lfs_file_read_blob;
+    manager.nvm_write = lfs_file_write_blob;
 #endif
 
     if (g_isCryptoHWInitialized == true) {
@@ -187,7 +196,8 @@ status_t CRYPTO_InitHardware(void)
                 break;
             }
 
-#if defined(CONFIG_PSA_ELE_S4XX_NVM_MANAGER) || defined(PSA_ELE_S4XX_SD_NVM_MANAGER)
+#if defined(CONFIG_PSA_ELE_S4XX_NVM_MANAGER) || defined(PSA_ELE_S4XX_SD_NVM_MANAGER) || \
+    defined(PSA_ELE_S4XX_LFS_NVM_MANAGER)
 
             /* Register for NVM Storage backend - to be done only once*/
             result = ELE_Register_NVM_Manager(&manager);
@@ -196,12 +206,20 @@ status_t CRYPTO_InitHardware(void)
             }
 #endif
 
-#if defined(MBEDTLS_PSA_ITS_FILE_FATFS) && defined(PSA_ELE_S4XX_SD_NVM_MANAGER)
+#if defined(PSA_ELE_S4XX_SD_NVM_MANAGER)
             sd_ele_fs_initialize();
+#if defined(MBEDTLS_PSA_ITS_FILE_FATFS)
             sd_its_fs_initialize();
+#endif
 #endif
 #if defined(__ZEPHYR__) && defined(CONFIG_PSA_ELE_S4XX_NVM_MANAGER)
             ele_zephyr_settings_initialize();
+#endif
+#if defined(PSA_ELE_S4XX_LFS_NVM_MANAGER)
+            if (lfs_ele_fs_initialize() != 0) {
+                result = kStatus_Fail;
+                break;
+            }
 #endif
 
         }
@@ -219,7 +237,8 @@ status_t CRYPTO_InitHardware(void)
             break;
         }
 
-#if defined(CONFIG_PSA_ELE_S4XX_NVM_MANAGER) || defined(PSA_ELE_S4XX_SD_NVM_MANAGER)
+#if defined(CONFIG_PSA_ELE_S4XX_NVM_MANAGER) || defined(PSA_ELE_S4XX_SD_NVM_MANAGER) || \
+    defined(PSA_ELE_S4XX_LFS_NVM_MANAGER)
 
         /****************** Open NVM Storage service **************************/
         result =

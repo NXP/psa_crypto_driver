@@ -14,12 +14,13 @@
  */
 
 #include "mcux_psa_caam_common_mac.h"
-#include "mcux_psa_common_key_management.h"
-
 #include "mcux_psa_caam_init.h"
+#include "mcux_psa_caam_utils.h"
+#include "mcux_psa_common_key_management.h"
 
 /* To be able to include the PSA style configuration */
 #include "mbedtls/build_info.h"
+#include "mbedtls/platform.h"
 
 psa_status_t psa_to_caam_mac_alg(psa_algorithm_t alg,
                                  psa_key_type_t key_type,
@@ -31,7 +32,7 @@ psa_status_t psa_to_caam_mac_alg(psa_algorithm_t alg,
     if (PSA_ALG_FULL_LENGTH_MAC(alg) == PSA_ALG_CMAC) {
         if (key_type == PSA_KEY_TYPE_AES) {
             *caam_alg = kCAAM_Cmac;
-            status    = PSA_SUCCESS;
+            status    = PSA_ERROR_NOT_SUPPORTED;
         }
     } else
 #endif /* PSA_WANT_ALG_CMAC */
@@ -80,15 +81,15 @@ psa_status_t psa_to_caam_mac_alg(psa_algorithm_t alg,
     return status;
 }
 
-psa_status_t caam_common_mac_compute(const psa_key_attributes_t *attributes,
-                                     const uint8_t *key_buffer,
-                                     size_t key_buffer_size,
-                                     psa_algorithm_t alg,
-                                     const uint8_t *input,
-                                     size_t input_length,
-                                     uint8_t *mac,
-                                     size_t mac_size,
-                                     size_t *mac_length)
+psa_status_t caam_common_mac_compute_internal(const psa_key_attributes_t *attributes,
+                                              const uint8_t *key_buffer,
+                                              size_t key_buffer_size,
+                                              psa_algorithm_t alg,
+                                              const uint8_t *input,
+                                              size_t input_length,
+                                              uint8_t *mac,
+                                              size_t mac_size,
+                                              size_t *mac_length)
 {
     psa_status_t status     = PSA_ERROR_CORRUPTION_DETECTED;
     status_t caam_status    = kStatus_Fail;
@@ -97,7 +98,7 @@ psa_status_t caam_common_mac_compute(const psa_key_attributes_t *attributes,
     caam_hash_ctx_t ctx;
     caam_handle_t caam_handle = { .jobRing = kCAAM_JobRing0 };
 
-    /* Chec input*/
+    /* Check input*/
     if ((input == NULL) || (input_length == 0u)) {
         return PSA_ERROR_INVALID_ARGUMENT;
     }
@@ -137,6 +138,104 @@ psa_status_t caam_common_mac_compute(const psa_key_attributes_t *attributes,
     }
 
     return status;
+}
+
+psa_status_t caam_common_mac_compute_internal_opaque(mcux_psa_caam_key_type_t caam_key_type,
+                                                     const psa_key_attributes_t *attributes,
+                                                     const uint8_t *key_buffer,
+                                                     size_t key_buffer_size,
+                                                     psa_algorithm_t alg,
+                                                     const uint8_t *input,
+                                                     size_t input_length,
+                                                     uint8_t *mac,
+                                                     size_t mac_size,
+                                                     size_t *mac_length)
+{
+    psa_status_t status;
+    size_t key_bits     = psa_get_key_bits(attributes);
+    size_t key_bytes    = CAAM_OPAQUE_ALIGN(PSA_BITS_TO_BYTES(key_bits));
+
+#if defined(USE_MALLOC)
+    uint8_t *key_decap = (uint8_t *) mbedtls_calloc(1u, key_bytes);
+    if (key_decap == NULL) {
+        return PSA_ERROR_INSUFFICIENT_MEMORY;
+    }
+#else
+    uint8_t key_decap[CAAM_OPAQUE_ALIGN(MAX_AES_KEYSIZE)];
+    if (CAAM_OPAQUE_ALIGN(MAX_AES_KEYSIZE) < key_bytes) {
+        return PSA_ERROR_INSUFFICIENT_MEMORY;
+    }
+#endif
+
+    status = caam_opaque_decapsulate_key(
+        caam_key_type,
+        key_buffer,
+        key_buffer_size,
+        key_decap,
+        PSA_BITS_TO_BYTES(key_bits));
+
+    if (status == PSA_SUCCESS)
+    {
+        status = caam_common_mac_compute_internal(
+            attributes,
+            key_decap,
+            key_bytes,
+            alg,
+            input,
+            input_length,
+            mac,
+            mac_size,
+            mac_length);
+    }
+
+#if defined(USE_MALLOC)
+    mbedtls_free(key_decap);
+#endif
+
+    return status;
+}
+
+
+psa_status_t caam_common_mac_compute(mcux_psa_caam_key_type_t caam_key_type,
+                                     const psa_key_attributes_t *attributes,
+                                     const uint8_t *key_buffer,
+                                     size_t key_buffer_size,
+                                     psa_algorithm_t alg,
+                                     const uint8_t *input,
+                                     size_t input_length,
+                                     uint8_t *mac,
+                                     size_t mac_size,
+                                     size_t *mac_length)
+{
+    if (caam_key_type == MCUX_PSA_CAAM_KEY_TYPE_NONE)
+    {
+        return caam_common_mac_compute_internal(
+            attributes,
+            key_buffer,
+            key_buffer_size,
+            alg,
+            input,
+            input_length,
+            mac,
+            mac_size,
+            mac_length
+        );
+    }
+    else
+    {
+        return caam_common_mac_compute_internal_opaque(
+            caam_key_type,
+            attributes,
+            key_buffer,
+            key_buffer_size,
+            alg,
+            input,
+            input_length,
+            mac,
+            mac_size,
+            mac_length
+        );
+    }
 }
 
 /** @} */ // end of psa_mac
