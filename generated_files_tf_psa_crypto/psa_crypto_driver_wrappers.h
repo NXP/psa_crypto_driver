@@ -119,6 +119,11 @@
 #include "els_pkc_driver.h"
 
 #endif
+/* Headers for mcux_spake2p transparent driver */
+#if defined(PSA_USE_MCUX_SPAKE2P_DRIVER)
+#include "mcux_psa_sgi_spake2p.h"
+
+#endif
 
 /* Include TF-M builtin key driver */
 #if defined(PSA_CRYPTO_DRIVER_TFM_BUILTIN_KEY_LOADER)
@@ -168,6 +173,7 @@ ELE_S1XX_4XX_OPAQUE_DRIVER_ID,
 ELE_S1XX_4XX_TRANSPARENT_DRIVER_ID,
 ELS_PKC_TRANSPARENT_DRIVER_ID,
 ELS_PKC_OPAQUE_DRIVER_ID,
+MCUX_SPAKE2P_TRANSPARENT_DRIVER_ID,
 
 #if defined(PSA_CRYPTO_DRIVER_TFM_BUILTIN_KEY_LOADER)
     PSA_CRYPTO_TFM_BUILTIN_KEY_LOADER_DRIVER_ID,
@@ -2442,6 +2448,21 @@ static inline psa_status_t psa_driver_wrapper_import_key(
 
 
 
+#if (defined(PSA_USE_MCUX_SPAKE2P_DRIVER) )
+            status = mcux_spake2p_transparent_import_key
+                (attributes,
+                                data,
+                                data_length,
+                                key_buffer,
+                                key_buffer_size,
+                                key_buffer_length,
+                                bits
+            );
+
+            if( status != PSA_ERROR_NOT_SUPPORTED )
+                return( status );
+#endif
+
 
 #if (defined(PSA_CRYPTO_DRIVER_ELS_PKC) )
             status = els_pkc_transparent_import_key
@@ -2535,6 +2556,83 @@ static inline psa_status_t psa_driver_wrapper_import_key(
     }
 
 }
+
+#if defined(PSA_USE_MCUX_SPAKE2P_DRIVER)
+static inline psa_status_t psa_driver_wrapper_pake_setup_spake2p(
+    psa_pake_operation_t *operation,
+    const psa_key_attributes_t *attributes,
+    const uint8_t *password, size_t password_length,
+    const psa_pake_cipher_suite_t *cipher_suite )
+{
+    return( mcux_psa_spake2p_pake_setup( &operation->data.ctx.mcux_spake2p_ctx.drv,
+                                         attributes,
+                                         password, password_length,
+                                         cipher_suite ) );
+}
+
+static inline psa_status_t psa_driver_wrapper_pake_set_role(
+    psa_pake_operation_t *operation,
+    psa_pake_role_t role )
+{
+    switch( operation->id )
+    {
+        case MCUX_SPAKE2P_TRANSPARENT_DRIVER_ID:
+            return( mcux_psa_spake2p_pake_set_role( &operation->data.ctx.mcux_spake2p_ctx.drv, role ) );
+        default:
+            (void) role;
+            return( PSA_ERROR_INVALID_ARGUMENT );
+    }
+}
+
+static inline psa_status_t psa_driver_wrapper_pake_set_user(
+    psa_pake_operation_t *operation,
+    const uint8_t *user_id, size_t user_id_len )
+{
+    switch( operation->id )
+    {
+        case MCUX_SPAKE2P_TRANSPARENT_DRIVER_ID:
+            return( mcux_psa_spake2p_pake_set_user( &operation->data.ctx.mcux_spake2p_ctx.drv,
+                                                    user_id, user_id_len ) );
+        default:
+            (void) user_id;
+            (void) user_id_len;
+            return( PSA_ERROR_INVALID_ARGUMENT );
+    }
+}
+
+static inline psa_status_t psa_driver_wrapper_pake_set_peer(
+    psa_pake_operation_t *operation,
+    const uint8_t *peer_id, size_t peer_id_len )
+{
+    switch( operation->id )
+    {
+        case MCUX_SPAKE2P_TRANSPARENT_DRIVER_ID:
+            return( mcux_psa_spake2p_pake_set_peer( &operation->data.ctx.mcux_spake2p_ctx.drv,
+                                                    peer_id, peer_id_len ) );
+        default:
+            (void) peer_id;
+            (void) peer_id_len;
+            return( PSA_ERROR_INVALID_ARGUMENT );
+    }
+}
+
+static inline psa_status_t psa_driver_wrapper_pake_set_context(
+    psa_pake_operation_t *operation,
+    const uint8_t *context, size_t context_len )
+{
+    switch( operation->id )
+    {
+        case MCUX_SPAKE2P_TRANSPARENT_DRIVER_ID:
+            return( mcux_psa_spake2p_pake_set_context( &operation->data.ctx.mcux_spake2p_ctx.drv,
+                                                        context, context_len ) );
+        default:
+            (void) context;
+            (void) context_len;
+            return( PSA_ERROR_INVALID_ARGUMENT );
+    }
+}
+#endif /* PSA_USE_MCUX_SPAKE2P_DRIVER */
+
 
 static inline psa_status_t psa_driver_wrapper_export_key(
     const psa_key_attributes_t *attributes,
@@ -6518,6 +6616,11 @@ static inline psa_status_t psa_driver_wrapper_pake_output(
                         step, output, output_size, output_length ) );
 #endif /* PSA_CRYPTO_DRIVER_TEST */
 #endif /* PSA_CRYPTO_ACCELERATOR_DRIVER_PRESENT */
+#if defined(PSA_USE_MCUX_SPAKE2P_DRIVER)
+        case MCUX_SPAKE2P_TRANSPARENT_DRIVER_ID:
+            return( mcux_psa_spake2p_pake_output( &operation->data.ctx.mcux_spake2p_ctx.drv, step,
+                                                  output, output_size, output_length ) );
+#endif /* PSA_USE_MCUX_SPAKE2P_DRIVER */
         default:
             (void) step;
             (void) output;
@@ -6551,6 +6654,12 @@ static inline psa_status_t psa_driver_wrapper_pake_input(
                         input, input_length ) );
 #endif /* PSA_CRYPTO_DRIVER_TEST */
 #endif /* PSA_CRYPTO_ACCELERATOR_DRIVER_PRESENT */
+
+#if defined(PSA_USE_MCUX_SPAKE2P_DRIVER)
+        case MCUX_SPAKE2P_TRANSPARENT_DRIVER_ID:
+            return( mcux_psa_spake2p_pake_input( &operation->data.ctx.mcux_spake2p_ctx.drv,
+                                                  step, input, input_length ) );
+#endif /* PSA_USE_MCUX_SPAKE2P_DRIVER */
         default:
             (void) step;
             (void) input;
@@ -6580,6 +6689,12 @@ static inline psa_status_t psa_driver_wrapper_pake_get_shared_key(
                         output, output_size, output_length ) );
 #endif /* PSA_CRYPTO_DRIVER_TEST */
 #endif /* PSA_CRYPTO_ACCELERATOR_DRIVER_PRESENT */
+
+#if defined(PSA_USE_MCUX_SPAKE2P_DRIVER)
+        case MCUX_SPAKE2P_TRANSPARENT_DRIVER_ID:
+            return( mcux_psa_spake2p_pake_get_shared_key( &operation->data.ctx.mcux_spake2p_ctx.drv,
+                                                           NULL, output, output_size, output_length ) );
+#endif /* PSA_USE_MCUX_SPAKE2P_DRIVER */
         default:
             (void) output;
             (void) output_size;
@@ -6605,6 +6720,11 @@ static inline psa_status_t psa_driver_wrapper_pake_abort(
                         &operation->data.ctx.transparent_test_driver_ctx ) );
 #endif /* PSA_CRYPTO_DRIVER_TEST */
 #endif /* PSA_CRYPTO_ACCELERATOR_DRIVER_PRESENT */
+
+#if defined(PSA_USE_MCUX_SPAKE2P_DRIVER)
+        case MCUX_SPAKE2P_TRANSPARENT_DRIVER_ID:
+            return( mcux_psa_spake2p_pake_abort( &operation->data.ctx.mcux_spake2p_ctx.drv ) );
+#endif /* PSA_USE_MCUX_SPAKE2P_DRIVER */
         default:
             return( PSA_ERROR_INVALID_ARGUMENT );
     }

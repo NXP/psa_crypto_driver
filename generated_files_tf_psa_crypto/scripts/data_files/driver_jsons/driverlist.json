@@ -15,5 +15,6 @@
     "ele_s1xx_4xx_opaque_driver.json",
     "ele_s1xx_4xx_transparent_driver.json",
     "els_pkc_transparent_driver.json",
-    "els_pkc_opaque_driver.json"
+    "els_pkc_opaque_driver.json",
+    "mcux_spake2p_transparent_driver.json"
 ]

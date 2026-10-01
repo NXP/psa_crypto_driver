@@ -114,6 +114,11 @@
 #include "els_pkc_driver.h"
 
 #endif
+/* Headers for mcux_spake2p transparent driver */
+#if defined(PSA_USE_MCUX_SPAKE2P_DRIVER)
+#include "mcux_psa_sgi_spake2p.h"
+
+#endif
 
 /* Include TF-M builtin key driver */
 #if defined(PSA_CRYPTO_DRIVER_TFM_BUILTIN_KEY_LOADER)
@@ -163,6 +168,7 @@ ELE_S1XX_4XX_OPAQUE_DRIVER_ID,
 ELE_S1XX_4XX_TRANSPARENT_DRIVER_ID,
 ELS_PKC_TRANSPARENT_DRIVER_ID,
 ELS_PKC_OPAQUE_DRIVER_ID,
+MCUX_SPAKE2P_TRANSPARENT_DRIVER_ID,
 
 #if defined(PSA_CRYPTO_DRIVER_TFM_BUILTIN_KEY_LOADER)
     PSA_CRYPTO_TFM_BUILTIN_KEY_LOADER_DRIVER_ID,
@@ -350,6 +356,7 @@ psa_status_t psa_driver_wrapper_export_public_key(
             if( status != PSA_ERROR_NOT_SUPPORTED )
                 return( status );
 #endif
+
 
 
 

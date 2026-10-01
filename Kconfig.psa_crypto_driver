@@ -268,7 +268,7 @@
     config MCUX_COMPONENT_component.psa_crypto_driver.ele_s200.feature.hash_context_persistence
         bool "ELE S200 Hash Context Persistence"
         depends on MCUX_HW_SOC_SERIES_KW47 || MCUX_HW_SOC_SERIES_MCXW72
-        default false
+        default n
         help
             Enables multipart hash context persistence across sleep/wake cycles
             when the ELE S200 subsystem loses internal contexts, but the application
@@ -385,6 +385,24 @@
         bool "SGI PKC with PQC Addon"
         select MCUX_COMPONENT_component.psa_crypto_driver.pkc
         select MCUX_COMPONENT_component.sgi_pkc_pqc
+    
+    config MCUX_COMPONENT_component.psa_crypto_driver.spake2p
+        bool "SGI PKC - SPAKE2+ PAKE driver"
+        # tf-psa-crypto's core does not yet implement the PAKE driver with 
+        # support for SPAKE2+. This is temporarily bypassed via pake_ext 
+        # bridge. SPAKE2+ uses the PKC (point arithmetic) and the SGI (hash,
+        # KDF, MAC); the PKC driver selects the SGI driver and inits both.
+        select MCUX_COMPONENT_component.psa_crypto_driver.pkc
+        select MCUX_COMPONENT_component.sgi_pkc_spake2p
+        select MCUX_COMPONENT_component.sgi_pkc_spake2p.matter
+        select MCUX_COMPONENT_component.sgi_pkc_spake2p.rfc9383
+        select MCUX_COMPONENT_middleware.mbedtls.tf_psa_crypto
+        select MCUX_COMPONENT_middleware.mbedtls.tf_psa_crypto.builtin_driver
+        help
+            PSA Crypto psa_pake_* driver for SPAKE2+ on top of mcuxClSpake2p.
+            Supports the Matter and RFC9383 (HMAC-SHA256 / CMAC-AES128)
+            variants. The CCC variant is native-only: it has no PSA algorithm
+            identifier, so it is not reachable through the PSA PAKE API.
 
     ##################################################################
     #                           Utilities                            #
@@ -405,7 +423,7 @@
 
     config MCUX_COMPONENT_component.psa_crypto_driver.sgi.feature.double_cipher_enable
         bool "SGI Double cipher enable"
-        default false
+        default n
         help
             Enable double encryption/decryption with CMAC verification.
             When enabled, cipher operations are performed twice and verified

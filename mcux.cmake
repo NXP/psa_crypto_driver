@@ -642,6 +642,30 @@ if(CONFIG_MCUX_COMPONENT_component.psa_crypto_driver.sgi)
   mcux_add_macro("-DPSA_CRYPTO_DRIVER_SGI")
 endif()
 
+if(CONFIG_MCUX_COMPONENT_component.psa_crypto_driver.spake2p)
+  mcux_add_source(
+    SOURCES
+    sgi/include/transparent/mcux_psa_sgi_spake2p.h
+    sgi/src/transparent/mcux_psa_sgi_spake2p.c
+    BASE_PATH
+    ${SdkRootDirPath}/components/psa_crypto_driver/)
+  mcux_add_include(INCLUDES sgi/include/transparent BASE_PATH
+                   ${SdkRootDirPath}/components/psa_crypto_driver/)
+  mcux_add_macro("-DPSA_USE_MCUX_SPAKE2P_DRIVER")
+
+  # NXP's isolated PAKE extension layer (temporary, until tf-psa-crypto ships
+  # the PAKE driver model).
+  mcux_add_source(
+    SOURCES
+    pake_ext/include/mcux_psa_pake_ext_ctx.h
+    pake_ext/include/mcux_psa_pake_ext_core_rename.h
+    pake_ext/src/mcux_psa_pake_ext.c
+    BASE_PATH
+    ${SdkRootDirPath}/components/psa_crypto_driver/)
+  mcux_add_include(INCLUDES pake_ext/include BASE_PATH
+                   ${SdkRootDirPath}/components/psa_crypto_driver/)
+endif()
+
 ####### PKC ########
 
 if(CONFIG_MCUX_COMPONENT_component.psa_crypto_driver.pkc)

@@ -13,7 +13,7 @@
         bool "TF-PSA-Crypto driver builtin p256m implementation"
 
     config MCUX_COMPONENT_middleware.mbedtls.tf_psa_crypto.default_config
-        default true if MCUX_COMPONENT_middleware.mbedtls.tf_psa_crypto
+        default y if MCUX_COMPONENT_middleware.mbedtls.tf_psa_crypto
         bool "Default MCUX TF-PSA-Crypto configuration header"
 
     config MCUX_COMPONENT_middleware.mbedtls.tf_psa_crypto.ns_support

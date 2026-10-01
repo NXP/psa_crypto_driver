@@ -1,0 +1,13 @@
+{
+    "prefix":       "mcux_spake2p",
+    "type":         "transparent",
+    "mbedtls/h_condition":   "defined(PSA_USE_MCUX_SPAKE2P_DRIVER)",
+    "headers":      ["mcux_psa_sgi_spake2p.h"],
+    "capabilities": [
+        {
+            "_comment": "SPAKE2+ keys are not an unstructured key type, so the core's builtin import fallback rejects them. This entry point routes PSA_KEY_LOCATION_LOCAL_STORAGE imports to mcux_psa_spake2p_import_key instead (via the mcux_psa_sgi_spake2p.h #define).",
+            "mbedtls/c_condition": "defined(PSA_USE_MCUX_SPAKE2P_DRIVER)",
+            "entry_points": ["import_key"]
+        }
+    ]
+}
