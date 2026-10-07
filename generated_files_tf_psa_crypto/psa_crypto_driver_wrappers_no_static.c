@@ -109,6 +109,11 @@
 #include "els_pkc_driver.h"
 
 #endif
+/* Headers for els_pkc opaque driver */
+#if defined(PSA_CRYPTO_DRIVER_ELS_PKC)
+#include "els_pkc_driver.h"
+
+#endif
 
 /* Include TF-M builtin key driver */
 #if defined(PSA_CRYPTO_DRIVER_TFM_BUILTIN_KEY_LOADER)
@@ -141,22 +146,24 @@ enum {
     PSA_CRYPTO_MBED_TLS_DRIVER_ID = 1,
     MBEDTLS_TEST_OPAQUE_DRIVER_ID,
     MBEDTLS_TEST_TRANSPARENT_DRIVER_ID,
-    P256_TRANSPARENT_DRIVER_ID,
-    HASHCRYPT_TRANSPARENT_DRIVER_ID,
-    CASPER_TRANSPARENT_DRIVER_ID,
-    DCP_TRANSPARENT_DRIVER_ID,
-    SGI_TRANSPARENT_DRIVER_ID,
-    PKC_TRANSPARENT_DRIVER_ID,
-    ELE_HSEB_OPAQUE_DRIVER_ID,
-    ELE_HSEB_TRANSPARENT_DRIVER_ID,
-    CAAM_OPAQUE_DRIVER_ID,
-    CAAM_TRANSPARENT_DRIVER_ID,
-    ELA_CSEC_TRANSPARENT_DRIVER_ID,
-    ELE_S2XX_TRANSPARENT_DRIVER_ID,
-    ELE_S2XX_OPAQUE_DRIVER_ID,
-    ELE_S1XX_4XX_OPAQUE_DRIVER_ID,
-    ELE_S1XX_4XX_TRANSPARENT_DRIVER_ID,
-    ELS_PKC_TRANSPARENT_DRIVER_ID,
+P256_TRANSPARENT_DRIVER_ID,
+HASHCRYPT_TRANSPARENT_DRIVER_ID,
+CASPER_TRANSPARENT_DRIVER_ID,
+DCP_TRANSPARENT_DRIVER_ID,
+SGI_TRANSPARENT_DRIVER_ID,
+PKC_TRANSPARENT_DRIVER_ID,
+ELE_HSEB_OPAQUE_DRIVER_ID,
+ELE_HSEB_TRANSPARENT_DRIVER_ID,
+CAAM_OPAQUE_DRIVER_ID,
+CAAM_TRANSPARENT_DRIVER_ID,
+ELA_CSEC_TRANSPARENT_DRIVER_ID,
+ELE_S2XX_TRANSPARENT_DRIVER_ID,
+ELE_S2XX_OPAQUE_DRIVER_ID,
+ELE_S1XX_4XX_OPAQUE_DRIVER_ID,
+ELE_S1XX_4XX_TRANSPARENT_DRIVER_ID,
+ELS_PKC_TRANSPARENT_DRIVER_ID,
+ELS_PKC_OPAQUE_DRIVER_ID,
+
 #if defined(PSA_CRYPTO_DRIVER_TFM_BUILTIN_KEY_LOADER)
     PSA_CRYPTO_TFM_BUILTIN_KEY_LOADER_DRIVER_ID,
 #endif /* PSA_CRYPTO_DRIVER_TFM_BUILTIN_KEY_LOADER */
@@ -164,7 +171,6 @@ enum {
     PSA_CRYPTO_CC3XX_DRIVER_ID,
 #endif /* PSA_CRYPTO_DRIVER_CC3XX */
 };
-
 
 /* END-driver id */
 
@@ -245,6 +251,23 @@ psa_status_t psa_driver_wrapper_get_key_buffer_size(
             return( ( *key_buffer_size != 0 ) ?
                     PSA_SUCCESS : PSA_ERROR_NOT_SUPPORTED );
 #endif /* PSA_CRYPTO_DRIVER_ELE_HSEB */
+#if defined(PSA_CRYPTO_DRIVER_ELS_PKC)
+        case PSA_CRYPTO_ELS_PKC_LOCATION_S50_ENC_STORAGE_KEY:
+        case PSA_CRYPTO_ELS_PKC_LOCATION_S50_ENC_STORAGE_DATA:
+        case PSA_CRYPTO_ELS_PKC_LOCATION_S50_BLOB_STORAGE:
+        case PSA_CRYPTO_ELS_PKC_LOCATION_S50_KEY_GEN_STORAGE:
+        case PSA_CRYPTO_ELS_PKC_LOCATION_S50_RFC3394_STORAGE:
+            *key_buffer_size = els_pkc_opaque_size_function_key_buff_size(
+                                                                attributes);
+            return( ( *key_buffer_size != 0 ) ?
+                    PSA_SUCCESS : PSA_ERROR_NOT_SUPPORTED );
+#endif /* PSA_CRYPTO_DRIVER_ELS_PKC */
+#if defined(PSA_CRYPTO_DRIVER_SGI)
+        case PSA_CRYPTO_SGI_LOCATION_DUK_BLOB_STORAGE:
+            *key_buffer_size = sgi_opaque_get_key_buffer_size( attributes );
+            return( ( *key_buffer_size != 0 ) ?
+                    PSA_SUCCESS : PSA_ERROR_NOT_SUPPORTED );
+#endif /* PSA_CRYPTO_DRIVER_SGI */
 #if defined(PSA_CRYPTO_DRIVER_TFM_BUILTIN_KEY_LOADER)
         case TFM_BUILTIN_KEY_LOADER_KEY_LOCATION:
             return tfm_builtin_key_loader_get_key_buffer_size(psa_get_key_id(attributes),
@@ -295,16 +318,6 @@ psa_status_t psa_driver_wrapper_export_public_key(
 
 
 
-#if defined(PSA_CRYPTO_DRIVER_CC3XX)
-            status = cc3xx_export_public_key(
-                         attributes,
-                         key_buffer,
-                         key_buffer_size,
-                         data,
-                         data_size,
-                         data_length );
-            return( status );
-#endif /* PSA_CRYPTO_DRIVER_CC3XX */
 
 
 #if (defined(PSA_CRYPTO_DRIVER_PKC) )
@@ -340,6 +353,31 @@ psa_status_t psa_driver_wrapper_export_public_key(
 
 
 
+
+#if defined(PSA_CRYPTO_DRIVER_CC3XX)
+            status = cc3xx_export_public_key(
+                         attributes,
+                         key_buffer,
+                         key_buffer_size,
+                         data,
+                         data_size,
+                         data_length );
+            return( status );
+#endif /* PSA_CRYPTO_DRIVER_CC3XX */
+
+#if (defined(PSA_CRYPTO_DRIVER_ELS_PKC) )
+            status = els_pkc_transparent_export_public_key
+                (attributes,
+                                key_buffer,
+                                key_buffer_size,
+                                data,
+                                data_size,
+                                data_length
+            );
+
+            if( status != PSA_ERROR_NOT_SUPPORTED )
+                return( status );
+#endif
 
 #endif /* PSA_CRYPTO_ACCELERATOR_DRIVER_PRESENT */
             /* Fell through, meaning no accelerator supports this operation */
@@ -379,6 +417,7 @@ psa_status_t psa_driver_wrapper_export_public_key(
 #endif
 
 
+
 #if defined(PSA_CRYPTO_DRIVER_CAAM)
         case 0x000001:
             return( caam_common_export_public_key
@@ -413,6 +452,32 @@ psa_status_t psa_driver_wrapper_export_public_key(
                             data_length
         ));
 #endif /* PSA_CRYPTO_DRIVER_ELE_HSEB */
+#if defined(PSA_CRYPTO_DRIVER_ELS_PKC)
+        case PSA_CRYPTO_ELS_PKC_LOCATION_S50_ENC_STORAGE_KEY:
+        case PSA_CRYPTO_ELS_PKC_LOCATION_S50_ENC_STORAGE_DATA:
+        case PSA_CRYPTO_ELS_PKC_LOCATION_S50_BLOB_STORAGE:
+        case PSA_CRYPTO_ELS_PKC_LOCATION_S50_KEY_GEN_STORAGE:
+        case PSA_CRYPTO_ELS_PKC_LOCATION_S50_RFC3394_STORAGE:
+            return( els_pkc_opaque_export_public_key
+            (attributes,
+                            key_buffer,
+                            key_buffer_size,
+                            data,
+                            data_size,
+                            data_length
+        ));
+#endif /* PSA_CRYPTO_DRIVER_ELS_PKC */
+#if defined(PSA_CRYPTO_DRIVER_SGI)
+        case PSA_CRYPTO_SGI_LOCATION_DUK_BLOB_STORAGE:
+            return( sgi_opaque_export_public_key(
+                            attributes,
+                            key_buffer,
+                            key_buffer_size,
+                            data,
+                            data_size,
+                            data_length
+        ));
+#endif /* PSA_CRYPTO_DRIVER_SGI */
 #endif /* PSA_CRYPTO_ACCELERATOR_DRIVER_PRESENT */
         default:
             /* Key is declared with a lifetime not known to us */
@@ -436,6 +501,8 @@ psa_status_t psa_driver_wrapper_get_builtin_key(
 
 
 
+
+
 #if defined(PSA_CRYPTO_DRIVER_TFM_BUILTIN_KEY_LOADER)
         case TFM_BUILTIN_KEY_LOADER_KEY_LOCATION:
             return( tfm_builtin_key_loader_get_builtin_key(
@@ -443,7 +510,20 @@ psa_status_t psa_driver_wrapper_get_builtin_key(
                         attributes,
                         key_buffer, key_buffer_size, key_buffer_length ) );
 #endif /* PSA_CRYPTO_DRIVER_TFM_BUILTIN_KEY_LOADER */
-
+#if defined(PSA_CRYPTO_DRIVER_ELS_PKC)
+        case PSA_CRYPTO_ELS_PKC_LOCATION_S50_ENC_STORAGE_KEY:
+        case PSA_CRYPTO_ELS_PKC_LOCATION_S50_ENC_STORAGE_DATA:
+        case PSA_CRYPTO_ELS_PKC_LOCATION_S50_BLOB_STORAGE:
+        case PSA_CRYPTO_ELS_PKC_LOCATION_S50_KEY_GEN_STORAGE:
+        case PSA_CRYPTO_ELS_PKC_LOCATION_S50_RFC3394_STORAGE:
+            return( els_pkc_opaque_get_builtin_key
+            (slot_number,
+                            attributes,
+                            key_buffer,
+                            key_buffer_size,
+                            key_buffer_length
+        ));
+#endif /* PSA_CRYPTO_DRIVER_ELS_PKC */
 #endif /* PSA_CRYPTO_ACCELERATOR_DRIVER_PRESENT */
         default:
             (void) slot_number;
