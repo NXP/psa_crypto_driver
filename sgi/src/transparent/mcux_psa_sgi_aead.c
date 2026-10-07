@@ -16,7 +16,7 @@
 #include "mcux_psa_sgi_aead.h"
 #include "mcux_psa_sgi_common_key_management.h"
 
-#if defined(MBEDTLS_VERSION_NUMBER) && (MBEDTLS_VERSION_NUMBER >= 0x04000000)
+#if defined(TF_PSA_CRYPTO_CONFIG_FILE)
 #include "tf-psa-crypto/build_info.h"
 #else
 /* This is for backwards compatibility with MbedTLS 3.x. Post-MbedTLS 3.x this
