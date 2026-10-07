@@ -20,7 +20,11 @@
 #include "mcux_psa_util_wrapcheck_static_inline.h"
 
 /* To be able to include the PSA style configuration */
+#if defined(TF_PSA_CRYPTO_CONFIG_FILE)
+#include "tf-psa-crypto/build_info.h"
+#else
 #include "mbedtls/build_info.h"
+#endif
 
 static psa_status_t translate_psa_cipher_to_ele_cipher(const psa_key_attributes_t *attributes,
                                                  psa_algorithm_t alg,

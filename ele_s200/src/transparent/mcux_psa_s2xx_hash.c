@@ -17,7 +17,11 @@
 #include "mcux_psa_s2xx_hash.h"
 
 /* To be able to include the PSA style configuration */
+#if defined(TF_PSA_CRYPTO_CONFIG_FILE)
+#include "tf-psa-crypto/build_info.h"
+#else
 #include "mbedtls/build_info.h"
+#endif
 
 #define SHA224_DIGEST_SIZE_IN_BYTES (224u / 8u)
 #define SHA256_DIGEST_SIZE_IN_BYTES (256u / 8u)
