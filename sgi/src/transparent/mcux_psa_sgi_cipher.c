@@ -823,8 +823,11 @@ static psa_status_t cipher_common_setup(sgi_cipher_operation_t *operation,
     psa_key_type_t key_type = psa_get_key_type(attributes);
 
 
-    /* Here we only set up the internal cipher driver context.
-     * Actual init of operation will happen in sgi_transparent_cipher_set_iv().
+    /* Here we only set up the internal cipher driver context. Because the
+     * mcuxCl cipher needs the IV at init time, the actual init of the
+     * operation is deferred to sgi_transparent_cipher_set_iv().
+     * ECB is the exception: it takes no IV, so the ECB start is issued by
+     * sgi_transparent_cipher_{encrypt,decrypt}_setup() below.
      */
 
     if (PSA_KEY_TYPE_AES != key_type) {
@@ -886,6 +889,30 @@ cleanup:
     return status;
 }
 
+/**
+ * \brief Issue the deferred mcuxCl cipher init for modes that take no IV.
+ *
+ * For every mode except ECB the PSA core calls psa_cipher_set_iv(), which is
+ * where sgi_transparent_cipher_set_iv() starts the mcuxCl operation. For
+ * PSA_ALG_ECB_NO_PADDING the core sets iv_required = 0 and never calls
+ * psa_cipher_set_iv(), so the start has to be issued here instead. Without
+ * this, operation->ctx stays all-zero and mcuxClCipher_process() dispatches
+ * through a NULL mode callback (UsageFault, INVSTATE, PC = 0).
+ *
+ * Note: this is called after cipher_common_setup() has released
+ * sgi_hwcrypto_mutex, so the regular locking entry point is used. The mutex is
+ * not recursive, so it must not be called while the lock is held.
+ */
+static psa_status_t sgi_cipher_start_if_no_iv(sgi_cipher_operation_t *operation,
+                                              psa_algorithm_t alg)
+{
+    if (PSA_ALG_ECB_NO_PADDING != alg) {
+        return PSA_SUCCESS;
+    }
+
+    return sgi_transparent_cipher_set_iv(operation, NULL, 0u);
+}
+
 psa_status_t sgi_transparent_cipher_encrypt_setup(
     sgi_cipher_operation_t *operation,
     const psa_key_attributes_t *attributes,
@@ -893,8 +920,14 @@ psa_status_t sgi_transparent_cipher_encrypt_setup(
     size_t key_buffer_size,
     psa_algorithm_t alg)
 {
-    return cipher_common_setup(operation, attributes, key_buffer,
-                               key_buffer_size, alg, PSA_CRYPTO_DRIVER_ENCRYPT);
+    psa_status_t status = cipher_common_setup(operation, attributes, key_buffer,
+                                              key_buffer_size, alg,
+                                              PSA_CRYPTO_DRIVER_ENCRYPT);
+    if (PSA_SUCCESS != status) {
+        return status;
+    }
+
+    return sgi_cipher_start_if_no_iv(operation, alg);
 }
 
 psa_status_t sgi_transparent_cipher_decrypt_setup(
@@ -904,8 +937,14 @@ psa_status_t sgi_transparent_cipher_decrypt_setup(
     size_t key_buffer_size,
     psa_algorithm_t alg)
 {
-    return cipher_common_setup(operation, attributes, key_buffer,
-                               key_buffer_size, alg, PSA_CRYPTO_DRIVER_DECRYPT);
+    psa_status_t status = cipher_common_setup(operation, attributes, key_buffer,
+                                              key_buffer_size, alg,
+                                              PSA_CRYPTO_DRIVER_DECRYPT);
+    if (PSA_SUCCESS != status) {
+        return status;
+    }
+
+    return sgi_cipher_start_if_no_iv(operation, alg);
 }
 
 psa_status_t sgi_transparent_cipher_set_iv(sgi_cipher_operation_t *operation,
