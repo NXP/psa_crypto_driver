@@ -27,8 +27,11 @@
 
 #include "mcux_psa_sgi_common_key_management.h"
 
+#include <string.h>
+
 #include <mcuxClKey.h>
 #include <internal/mcuxClCipherModes_Sgi_Types.h>
+#include <mcuxClMemory_Clear.h>
 
 #if defined(PSA_WANT_ALG_HMAC)
 #include <mcuxClHmac.h>
@@ -125,6 +128,7 @@ static psa_status_t sgi_mac_compute_hmac(const psa_key_attributes_t *attributes,
                                          size_t *mac_length)
 {
     psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
+    uint8_t full_mac[PSA_MAC_MAX_SIZE];
 
     mcuxClHash_Algo_t hashAlgo = get_hmac_hash_algo(alg);
     if (hashAlgo == NULL) {
@@ -169,7 +173,7 @@ static psa_status_t sgi_mac_compute_hmac(const psa_key_attributes_t *attributes,
         goto cleanup;
     }
 
-    uint32_t mac_length_tmp = (uint32_t) mac_size;
+    uint32_t mac_length_tmp = 0u;
 
     MCUX_CSSL_FP_FUNCTION_CALL_BEGIN(mc_status, mc_token,
                                      mcuxClMac_compute(session,
@@ -177,7 +181,7 @@ static psa_status_t sgi_mac_compute_hmac(const psa_key_attributes_t *attributes,
                                                        hmacMode,
                                                        input,
                                                        input_length,
-                                                       mac,
+                                                       full_mac,
                                                        &mac_length_tmp));
 
     if (MCUX_CSSL_FP_FUNCTION_CALLED(mcuxClMac_compute) != mc_token) {
@@ -191,10 +195,28 @@ static psa_status_t sgi_mac_compute_hmac(const psa_key_attributes_t *attributes,
     }
     MCUX_CSSL_FP_FUNCTION_CALL_END();
 
-    *mac_length = mac_length_tmp;
+    /* CL always emits the full MAC; the core passes the (possibly
+     * truncated) PSA_MAC_LENGTH(alg) as mac_size. */
+    if (mac_size > mac_length_tmp) {
+        status = PSA_ERROR_INVALID_ARGUMENT;
+        goto cleanup;
+    }
+    (void) memcpy(mac, full_mac, mac_size);
+    *mac_length = mac_size;
     status = PSA_SUCCESS;
 
 cleanup:
+    MCUX_CSSL_FP_FUNCTION_CALL_VOID_BEGIN(clear_token,
+                                          mcuxClMemory_clear(full_mac,
+                                                             sizeof(full_mac),
+                                                             sizeof(full_mac)));
+
+    if (MCUX_CSSL_FP_FUNCTION_CALLED(mcuxClMemory_clear) != clear_token) {
+        status = PSA_ERROR_CORRUPTION_DETECTED;
+    }
+
+    MCUX_CSSL_FP_FUNCTION_CALL_VOID_END();
+
     /* Destroy the session */
     MCUX_CSSL_FP_FUNCTION_CALL_BEGIN(result, token, mcuxClSession_destroy(session));
 
@@ -230,6 +252,7 @@ psa_status_t sgi_mac_compute(const psa_key_attributes_t *attributes,
     psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
     size_t key_bits = psa_get_key_bits(attributes);
     psa_key_type_t key_type = psa_get_key_type(attributes);
+    uint8_t full_mac[PSA_MAC_MAX_SIZE];
 
 #if defined(PSA_WANT_ALG_HMAC)
     /* HMAC uses a runtime-constructed mode descriptor and a dedicated
@@ -267,7 +290,7 @@ psa_status_t sgi_mac_compute(const psa_key_attributes_t *attributes,
         goto cleanup;
     }
 
-    uint32_t mac_length_tmp = mac_size;
+    uint32_t mac_length_tmp = 0u;
 
     MCUX_CSSL_FP_FUNCTION_CALL_BEGIN(mc_status, mc_token,
                                      mcuxClMac_compute(session,
@@ -275,7 +298,7 @@ psa_status_t sgi_mac_compute(const psa_key_attributes_t *attributes,
                                                        mode,
                                                        input,
                                                        input_length,
-                                                       mac,
+                                                       full_mac,
                                                        &mac_length_tmp));
 
     if (MCUX_CSSL_FP_FUNCTION_CALLED(mcuxClMac_compute) != mc_token) {
@@ -289,10 +312,28 @@ psa_status_t sgi_mac_compute(const psa_key_attributes_t *attributes,
     }
     MCUX_CSSL_FP_FUNCTION_CALL_END();
 
-    *mac_length = mac_length_tmp;
+    /* CL always emits the full MAC; the core passes the (possibly
+     * truncated) PSA_MAC_LENGTH(alg) as mac_size. */
+    if (mac_size > mac_length_tmp) {
+        status = PSA_ERROR_INVALID_ARGUMENT;
+        goto cleanup;
+    }
+    (void) memcpy(mac, full_mac, mac_size);
+    *mac_length = mac_size;
     status = PSA_SUCCESS;
 
 cleanup:
+    MCUX_CSSL_FP_FUNCTION_CALL_VOID_BEGIN(clear_token,
+                                          mcuxClMemory_clear(full_mac,
+                                                             sizeof(full_mac),
+                                                             sizeof(full_mac)));
+
+    if (MCUX_CSSL_FP_FUNCTION_CALLED(mcuxClMemory_clear) != clear_token) {
+        status = PSA_ERROR_CORRUPTION_DETECTED;
+    }
+
+    MCUX_CSSL_FP_FUNCTION_CALL_VOID_END();
+
     /* Destroy the session */
     MCUX_CSSL_FP_FUNCTION_CALL_BEGIN(result, token, mcuxClSession_destroy(session));
 
@@ -507,6 +548,7 @@ psa_status_t sgi_mac_sign_finish(sgi_mac_operation_t *operation,
                                  size_t *mac_length)
 {
     psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
+    uint8_t full_mac[PSA_MAC_MAX_SIZE];
 
     if (mcux_mutex_lock(&sgi_hwcrypto_mutex) != 0) {
         return PSA_ERROR_SERVICE_FAILURE;
@@ -527,7 +569,7 @@ psa_status_t sgi_mac_sign_finish(sgi_mac_operation_t *operation,
     uint32_t outputSize = 0u;
 
     MCUX_CSSL_FP_FUNCTION_CALL_BEGIN(mf_status, mf_token,
-                                     mcuxClMac_finish(session, ctx, mac, &outputSize));
+                                     mcuxClMac_finish(session, ctx, full_mac, &outputSize));
 
     if (MCUX_CSSL_FP_FUNCTION_CALLED(mcuxClMac_finish) != mf_token) {
         status = PSA_ERROR_CORRUPTION_DETECTED;
@@ -540,10 +582,28 @@ psa_status_t sgi_mac_sign_finish(sgi_mac_operation_t *operation,
     }
     MCUX_CSSL_FP_FUNCTION_CALL_END();
 
-    *mac_length = outputSize;
+    /* CL always emits the full MAC; the core passes the (possibly
+     * truncated) length from setup as mac_size. */
+    if (mac_size > outputSize) {
+        status = PSA_ERROR_INVALID_ARGUMENT;
+        goto cleanup;
+    }
+    (void) memcpy(mac, full_mac, mac_size);
+    *mac_length = mac_size;
     status = PSA_SUCCESS;
 
 cleanup:
+    MCUX_CSSL_FP_FUNCTION_CALL_VOID_BEGIN(clear_token,
+                                          mcuxClMemory_clear(full_mac,
+                                                             sizeof(full_mac),
+                                                             sizeof(full_mac)));
+
+    if (MCUX_CSSL_FP_FUNCTION_CALLED(mcuxClMemory_clear) != clear_token) {
+        status = PSA_ERROR_CORRUPTION_DETECTED;
+    }
+
+    MCUX_CSSL_FP_FUNCTION_CALL_VOID_END();
+
     /**************************************************************************/
     /* Session clean-up                                                       */
     /**************************************************************************/
