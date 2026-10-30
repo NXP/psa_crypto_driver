@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 NXP
+ * Copyright 2025-2026 NXP
  *
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -43,9 +43,12 @@ psa_status_t ele_hseb_get_entropy(uint32_t flags,
     hseSrvResponse_t hseb_status = HSE_SRV_RSP_GENERAL_ERROR;
     psa_status_t status          = PSA_ERROR_CORRUPTION_DETECTED;
 
+    if (CRYPTO_InitHardware() != kStatus_Success) {
+        return PSA_ERROR_HARDWARE_FAILURE;
+    }
+
     if ((NULL == output) || (NULL == estimate_bits) || (0u == output_size)) {
-        status = PSA_ERROR_INVALID_ARGUMENT;
-        goto exit;
+        return PSA_ERROR_INVALID_ARGUMENT;
     }
 
     if (mcux_mutex_lock(&ele_hseb_hwcrypto_mutex) != 0) {

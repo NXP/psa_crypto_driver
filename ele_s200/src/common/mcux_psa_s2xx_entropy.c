@@ -44,6 +44,11 @@ psa_status_t ele_get_entropy(uint32_t flags, size_t *estimate_bits, uint8_t *out
     psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
     sss_sscp_rng_t ctx  = {0u};
 
+    if (CRYPTO_InitHardware() != kStatus_Success) {
+        status = PSA_ERROR_HARDWARE_FAILURE;
+        goto exit;
+    }
+
     if (output == NULL)
     {
         status = PSA_ERROR_INVALID_ARGUMENT;

@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 NXP
+ * Copyright 2025-2026 NXP
  *
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -57,6 +57,10 @@ psa_status_t sgi_get_entropy(uint32_t flags,
                              size_t output_size)
 {
     psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
+
+    if (CRYPTO_InitHardware() != kStatus_Success) {
+        return PSA_ERROR_HARDWARE_FAILURE;
+    }
 
     if ((output == NULL) && (output_size == 0u)) {
         /* Special case when no amount of entropy is requested*/
