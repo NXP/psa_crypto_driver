@@ -68,7 +68,6 @@ psa_status_t ele_hseb_get_entropy(uint32_t flags,
         *estimate_bits = output_size * 8u;
     }
 
-exit:
     return status;
 }
 /** @} */ // end of psa_entropy
