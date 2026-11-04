@@ -74,18 +74,18 @@ static void encode_metadata(const psa_key_attributes_t *attributes,
     psa_key_type_t  key_type        = psa_get_key_type(attributes);
     psa_key_bits_t  key_bits        = (psa_key_bits_t) psa_get_key_bits(attributes);
 
-    metadata[0]  = (uint8_t) (key_alg >> 24u);
-    metadata[1]  = (uint8_t) (key_alg >> 16u);
-    metadata[2]  = (uint8_t) (key_alg >>  8u);
-    metadata[3]  = (uint8_t) (key_alg);
-    metadata[4]  = (uint8_t) (key_usage_flags >> 24u);
-    metadata[5]  = (uint8_t) (key_usage_flags >> 16u);
-    metadata[6]  = (uint8_t) (key_usage_flags >>  8u);
-    metadata[7]  = (uint8_t) (key_usage_flags);
-    metadata[8]  = (uint8_t) (key_type >> 8u);
-    metadata[9]  = (uint8_t) (key_type);
-    metadata[10] = (uint8_t) (key_bits >> 8u);
-    metadata[11] = (uint8_t) (key_bits);
+    metadata[0]  = (uint8_t) ((key_alg >> 24u) & 0xFFu);
+    metadata[1]  = (uint8_t) ((key_alg >> 16u) & 0xFFu);
+    metadata[2]  = (uint8_t) ((key_alg >>  8u) & 0xFFu);
+    metadata[3]  = (uint8_t) (key_alg & 0xFFu);
+    metadata[4]  = (uint8_t) ((key_usage_flags >> 24u) & 0xFFu);
+    metadata[5]  = (uint8_t) ((key_usage_flags >> 16u) & 0xFFu);
+    metadata[6]  = (uint8_t) ((key_usage_flags >>  8u) & 0xFFu);
+    metadata[7]  = (uint8_t) (key_usage_flags & 0xFFu);
+    metadata[8]  = (uint8_t) ((key_type >> 8u) & 0xFFu);
+    metadata[9]  = (uint8_t) (key_type & 0xFFu);
+    metadata[10] = (uint8_t) ((key_bits >> 8u) & 0xFFu);
+    metadata[11] = (uint8_t) (key_bits & 0xFFu);
 }
 
 static psa_status_t decode_metadata(
@@ -103,11 +103,11 @@ static psa_status_t decode_metadata(
                                       ((uint32_t) metadata[6] << 8) |
                                       ((uint32_t) metadata[7]);
 
-    psa_key_type_t key_type = ((uint16_t) metadata[8] << 8) |
-                              ((uint16_t) metadata[9]);
+    psa_key_type_t key_type = (psa_key_type_t) (((uint16_t) metadata[8] << 8) |
+                                                (uint16_t) metadata[9]);
 
-    psa_key_bits_t key_bits = ((uint16_t) metadata[10] << 8) |
-                              ((uint16_t) metadata[11]);
+    psa_key_bits_t key_bits = (psa_key_bits_t) (((uint16_t) metadata[10] << 8) |
+                                                (uint16_t) metadata[11]);
 
     /* Basic validity check, key_type and key_bits must be non-zero */
     if (key_type == 0u || key_bits == 0u) {
@@ -310,14 +310,13 @@ void sgi_ssrk_zeroize(void)
  * ========================================================================= */
 
 psa_status_t sgi_duk_blob_seal(const psa_key_attributes_t *attributes,
-                               const uint8_t *key_data,
+                               const uint8_t *key_material,
                                size_t key_data_len,
                                uint8_t *blob,
                                size_t blob_size,
                                size_t *blob_length)
 {
     psa_status_t status = PSA_ERROR_HARDWARE_FAILURE;
-    size_t  pt_size = SGI_DUK_BLOB_METADATA_SIZE + key_data_len;
     uint8_t plaintext[SGI_DUK_BLOB_METADATA_SIZE + SGI_DUK_BLOB_MAX_KEY_SIZE] = { 0u };
     uint8_t nonce[SGI_DUK_BLOB_NONCE_SIZE] = { 0u };
     uint8_t encrypted_data[sizeof(plaintext)] = { 0u };
@@ -325,6 +324,13 @@ psa_status_t sgi_duk_blob_seal(const psa_key_attributes_t *attributes,
     uint32_t encrypted_size = 0u;
     uint32_t wrapKeyDescWords[MCUXCLKEY_DESCRIPTOR_SIZE_IN_WORDS] = { 0u };
     mcuxClKey_Handle_t wrapKey = (mcuxClKey_Handle_t) wrapKeyDescWords;
+
+
+    if (key_data_len > SGI_DUK_BLOB_MAX_KEY_SIZE) {
+        return PSA_ERROR_BUFFER_TOO_SMALL;
+    }
+
+    size_t pt_size = (size_t) SGI_DUK_BLOB_METADATA_SIZE + key_data_len;
 
     if (blob_size < SGI_DUK_BLOB_SIZE(key_data_len)) {
         return PSA_ERROR_BUFFER_TOO_SMALL;
@@ -353,7 +359,11 @@ psa_status_t sgi_duk_blob_seal(const psa_key_attributes_t *attributes,
     mcuxClSession_Descriptor_t sessionDesc = { 0 };
     mcuxClSession_Handle_t     session = &sessionDesc;
 
-    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session, MCUXCLAEAD_WA_SIZE_MAX, 0U, status, cleanup_plaintext);
+    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session,
+                                           MCUXCLAEAD_WA_SIZE_MAX,
+                                           0U,
+                                           status,
+                                           cleanup_plaintext);
 
     MCUXCL_INITIALIZE_PRNG(session, status, cleanup_plaintext);
 
@@ -362,7 +372,7 @@ psa_status_t sgi_duk_blob_seal(const psa_key_attributes_t *attributes,
     encode_metadata(attributes, metadata);
     (void) memcpy(plaintext, metadata, SGI_DUK_BLOB_METADATA_SIZE);
 
-    (void) memcpy(plaintext + SGI_DUK_BLOB_METADATA_SIZE, key_data, key_data_len);
+    (void) memcpy(plaintext + SGI_DUK_BLOB_METADATA_SIZE, key_material, key_data_len);
 
     /* Load wrapping key (SSRK if KDF available, else DUK directly) */
     status = load_blob_wrapping_key(session, wrapKey);
@@ -420,7 +430,7 @@ cleanup_plaintext:
 psa_status_t sgi_duk_blob_unseal(psa_key_attributes_t *attributes,
                                  const uint8_t *blob,
                                  size_t blob_len,
-                                 uint8_t *key_data,
+                                 uint8_t *key_material,
                                  size_t key_data_size,
                                  size_t *key_data_len)
 {
@@ -441,10 +451,6 @@ psa_status_t sgi_duk_blob_unseal(psa_key_attributes_t *attributes,
                                     - SGI_DUK_BLOB_TAG_SIZE;
     const uint8_t *encrypted_data = blob + SGI_DUK_BLOB_NONCE_SIZE;
     const uint8_t *tag            = blob + SGI_DUK_BLOB_NONCE_SIZE + encrypted_size;
-
-    if (encrypted_size < (size_t) SGI_DUK_BLOB_METADATA_SIZE) {
-        return PSA_ERROR_INVALID_ARGUMENT;
-    }
 
     size_t recovered_key_len = encrypted_size - SGI_DUK_BLOB_METADATA_SIZE;
     if (key_data_size < recovered_key_len) {
@@ -527,7 +533,7 @@ psa_status_t sgi_duk_blob_unseal(psa_key_attributes_t *attributes,
             goto cleanup;
         }
 
-        (void) memcpy(key_data,
+        (void) memcpy(key_material,
                       decrypted_data + SGI_DUK_BLOB_METADATA_SIZE,
                       extracted_len);
         *key_data_len = extracted_len;

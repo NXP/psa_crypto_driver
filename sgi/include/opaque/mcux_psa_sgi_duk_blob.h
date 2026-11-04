@@ -73,11 +73,12 @@ extern "C" {
  *   nonce(8) + metadata(12) + tag(8) = 28 bytes.
  */
 #define SGI_DUK_BLOB_OVERHEAD \
-        (SGI_DUK_BLOB_NONCE_SIZE + SGI_DUK_BLOB_METADATA_SIZE + SGI_DUK_BLOB_TAG_SIZE)
+        ((size_t) SGI_DUK_BLOB_NONCE_SIZE + (size_t) SGI_DUK_BLOB_METADATA_SIZE + \
+         (size_t) SGI_DUK_BLOB_TAG_SIZE)
 
 /** Compute the blob storage size needed for a key of @p key_data_len bytes. */
 #define SGI_DUK_BLOB_SIZE(key_data_len) \
-        ((key_data_len) + (size_t) SGI_DUK_BLOB_OVERHEAD)
+        ((size_t) (key_data_len) + SGI_DUK_BLOB_OVERHEAD)
 
 /* -------------------------------------------------------------------------
  * Metadata field layout within the plaintext (before encryption)
@@ -113,7 +114,7 @@ extern "C" {
  * @retval PSA_ERROR_INSUFFICIENT_ENTROPY RNG failed while generating nonce.
  */
 psa_status_t sgi_duk_blob_seal(const psa_key_attributes_t *attributes,
-                               const uint8_t *key_data,
+                               const uint8_t *key_material,
                                size_t key_data_len,
                                uint8_t *blob,
                                size_t blob_size,
@@ -144,7 +145,7 @@ psa_status_t sgi_duk_blob_seal(const psa_key_attributes_t *attributes,
 psa_status_t sgi_duk_blob_unseal(psa_key_attributes_t *attributes,
                                  const uint8_t *blob,
                                  size_t blob_len,
-                                 uint8_t *key_data,
+                                 uint8_t *key_material,
                                  size_t key_data_size,
                                  size_t *key_data_len);
 

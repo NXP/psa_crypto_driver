@@ -620,17 +620,17 @@ psa_status_t sgi_ecc_derive_public_key(
     MCUXCLBUFFER_INIT(buffResult, NULL, out_public_key, point_size);
 
     MCUX_CSSL_FP_FUNCTION_CALL_BEGIN(sm_status, sm_token,
-        mcuxClEcc_ArithmeticOperation(
-            session,
-            mcuxClEcc_ArithmeticOperation_SecureScalarMult,
-            (mcuxClEcc_Weier_DomainParams_t *) pDomainParams,
-            buffScalar,
-            (uint32_t) scalar_size,
-            buffPointG,
-            (uint32_t) point_size,
-            buffResult,
-            &derivedSize)
-    );
+                                     mcuxClEcc_ArithmeticOperation(
+                                         session,
+                                         mcuxClEcc_ArithmeticOperation_SecureScalarMult,
+                                         (mcuxClEcc_Weier_DomainParams_t *) pDomainParams,
+                                         buffScalar,
+                                         (uint32_t) scalar_size,
+                                         buffPointG,
+                                         (uint32_t) point_size,
+                                         buffResult,
+                                         &derivedSize)
+                                     );
 
     if ((MCUX_CSSL_FP_FUNCTION_CALLED(mcuxClEcc_ArithmeticOperation) != sm_token) ||
         (MCUXCLECC_STATUS_OK != sm_status) || (point_size != derivedSize)) {

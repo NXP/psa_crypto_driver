@@ -41,12 +41,13 @@ psa_status_t mcux_psa_session_set_resource(mcuxClSession_Handle_t session)
      * context's HW arbitration state.
      */
     MCUX_CSSL_FP_FUNCTION_CALL_BEGIN(ri_status, ri_token, mcuxClResource_init(
-        /* mcuxClResource_Context_t * pResourceCtx:              */ pResourceCtx,
-        MCUX_CSSL_ANALYSIS_START_SUPPRESS_NULL_POINTER_CONSTANT("NULL is used in code")
-        /* mcuxClResource_MutexAcquire_Callback_t pMutexAcquire: */ NULL,
-        /* mcuxClResource_MutexRelease_Callback_t pMutexRelease: */ NULL
-        MCUX_CSSL_ANALYSIS_STOP_SUPPRESS_NULL_POINTER_CONSTANT()
-    ));
+                                         /* mcuxClResource_Context_t * pResourceCtx:              */
+                                         pResourceCtx,
+                                         /* mcuxClResource_MutexAcquire_Callback_t pMutexAcquire: */
+                                         NULL,
+                                         /* mcuxClResource_MutexRelease_Callback_t pMutexRelease: */
+                                         NULL
+                                         ));
     if ((MCUX_CSSL_FP_FUNCTION_CALLED(mcuxClResource_init) != ri_token)
         || (MCUXCLRESOURCE_STATUS_OK != ri_status)) {
         return PSA_ERROR_HARDWARE_FAILURE;

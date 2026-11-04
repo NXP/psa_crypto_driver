@@ -54,7 +54,7 @@ typedef struct {
  * MCUXCLHMAC_MAX_CONTEXT_SIZE_IN_WORDS. */
 #if defined(PSA_WANT_ALG_HMAC)
 #define SGI_MAC_CONTEXT_SIZE_IN_WORDS                                          \
-    ((MCUXCLMAC_CONTEXT_SIZE_IN_WORDS > MCUXCLHMAC_MAX_CONTEXT_SIZE_IN_WORDS)   \
+        ((MCUXCLMAC_CONTEXT_SIZE_IN_WORDS > MCUXCLHMAC_MAX_CONTEXT_SIZE_IN_WORDS)   \
          ? MCUXCLMAC_CONTEXT_SIZE_IN_WORDS                                      \
          : MCUXCLHMAC_MAX_CONTEXT_SIZE_IN_WORDS)
 #else

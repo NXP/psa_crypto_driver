@@ -78,8 +78,8 @@ psa_status_t sgi_nbu_keys_generate_if_needed(void);
  * (BRIC_CONFIG.KEY_INDEX) is done by the NBU firmware, not by this driver.
  *
  * IMPORTANT - power-domain precondition: the BRIC peripheral lives in the
- * radio block, so the RF / NBU power domain must already be powered and 
- * clocked when this is called. 
+ * radio block, so the RF / NBU power domain must already be powered and
+ * clocked when this is called.
  * Crypto init (CRYPTO_InitHardware / psa_sgi_transparent_init) does
  * NOT bring that domain up, which is why the publish step is separated from
  * key generation and is NOT performed at psa_crypto_init() time.

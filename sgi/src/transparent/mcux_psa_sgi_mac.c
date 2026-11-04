@@ -45,7 +45,7 @@
  * larger of the two when HMAC is compiled in. */
 #if defined(PSA_WANT_ALG_HMAC)
 #define SGI_MAC_MAX_CPU_WA_BUFFER_SIZE                                         \
-    ((MCUXCLMAC_MAX_CPU_WA_BUFFER_SIZE > MCUXCLHMAC_MAX_CPU_WA_BUFFER_SIZE)     \
+        ((MCUXCLMAC_MAX_CPU_WA_BUFFER_SIZE > MCUXCLHMAC_MAX_CPU_WA_BUFFER_SIZE)     \
          ? MCUXCLMAC_MAX_CPU_WA_BUFFER_SIZE                                     \
          : MCUXCLHMAC_MAX_CPU_WA_BUFFER_SIZE)
 #else
@@ -59,7 +59,7 @@
  * MCUXCLHMAC_MAX_OUTPUT_SIZE. */
 #if defined(PSA_WANT_ALG_HMAC)
 #define SGI_MAC_MAX_OUTPUT_SIZE                                                \
-    ((MCUXCLMACMODES_MAX_OUTPUT_SIZE > MCUXCLHMAC_MAX_OUTPUT_SIZE)              \
+        ((MCUXCLMACMODES_MAX_OUTPUT_SIZE > MCUXCLHMAC_MAX_OUTPUT_SIZE)              \
          ? MCUXCLMACMODES_MAX_OUTPUT_SIZE                                       \
          : MCUXCLHMAC_MAX_OUTPUT_SIZE)
 #else
@@ -143,7 +143,11 @@ static psa_status_t sgi_mac_compute_hmac(const psa_key_attributes_t *attributes,
     mcuxClSession_Handle_t session = &sessionDesc;
 
     /* Allocate and initialize session */
-    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session, MCUXCLHMAC_MAX_CPU_WA_BUFFER_SIZE, 0u, status, cleanup);
+    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session,
+                                           MCUXCLHMAC_MAX_CPU_WA_BUFFER_SIZE,
+                                           0u,
+                                           status,
+                                           cleanup);
 
     /* Initialize the PRNG */
     MCUXCL_INITIALIZE_PRNG(session, status, cleanup);
@@ -281,7 +285,11 @@ psa_status_t sgi_mac_compute(const psa_key_attributes_t *attributes,
     mcuxClSession_Handle_t session = &sessionDesc;
 
     /* Allocate and initialize session */
-    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session, MCUXCLMAC_MAX_CPU_WA_BUFFER_SIZE, 0u, status, cleanup);
+    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session,
+                                           MCUXCLMAC_MAX_CPU_WA_BUFFER_SIZE,
+                                           0u,
+                                           status,
+                                           cleanup);
 
     mcuxClKey_Descriptor_t keyDesc;
 
@@ -396,7 +404,11 @@ psa_status_t sgi_mac_sign_setup(sgi_mac_operation_t *operation,
     mcuxClSession_Handle_t session = &sessionDesc;
 
     /* Allocate and initialize session */
-    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session, SGI_MAC_MAX_CPU_WA_BUFFER_SIZE, 0u, status, cleanup);
+    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session,
+                                           SGI_MAC_MAX_CPU_WA_BUFFER_SIZE,
+                                           0u,
+                                           status,
+                                           cleanup);
 
     /* Initialize the PRNG */
     MCUXCL_INITIALIZE_PRNG(session, status, cleanup);
@@ -495,7 +507,11 @@ psa_status_t sgi_mac_update(sgi_mac_operation_t *operation,
     mcuxClSession_Handle_t session = &sessionDesc;
 
     /* Allocate and initialize session */
-    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session, SGI_MAC_MAX_CPU_WA_BUFFER_SIZE, 0u, status, cleanup);
+    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session,
+                                           SGI_MAC_MAX_CPU_WA_BUFFER_SIZE,
+                                           0u,
+                                           status,
+                                           cleanup);
 
     /* Initialize the PRNG */
     MCUXCL_INITIALIZE_PRNG(session, status, cleanup);
@@ -559,7 +575,11 @@ psa_status_t sgi_mac_sign_finish(sgi_mac_operation_t *operation,
     mcuxClSession_Handle_t session = &sessionDesc;
 
     /* Allocate and initialize session */
-    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session, SGI_MAC_MAX_CPU_WA_BUFFER_SIZE, 0u, status, cleanup);
+    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session,
+                                           SGI_MAC_MAX_CPU_WA_BUFFER_SIZE,
+                                           0u,
+                                           status,
+                                           cleanup);
 
     /* Initialize the PRNG */
     MCUXCL_INITIALIZE_PRNG(session, status, cleanup);
@@ -647,7 +667,11 @@ psa_status_t sgi_mac_verify_finish(sgi_mac_operation_t *operation,
     mcuxClSession_Handle_t session = &sessionDesc;
 
     /* Allocate and initialize session */
-    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session, SGI_MAC_MAX_CPU_WA_BUFFER_SIZE, 0u, status, cleanup);
+    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session,
+                                           SGI_MAC_MAX_CPU_WA_BUFFER_SIZE,
+                                           0u,
+                                           status,
+                                           cleanup);
 
     /* Initialize the PRNG */
     MCUXCL_INITIALIZE_PRNG(session, status, cleanup);

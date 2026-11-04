@@ -199,13 +199,13 @@ psa_status_t sgi_transparent_cipher_encrypt(const psa_key_attributes_t *attribut
 #if defined(CONFIG_MCUX_PSA_SGI_DOUBLE_CIPHER_ENABLE)
     /* Allocate larger work area for CMAC and RANDOM operations */
     MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session,
-                                                  MCUXCLRANDOMMODES_MAX_CPU_WA_BUFFER_SIZE,
-                                                   0u, status, cleanup);
+                                           MCUXCLRANDOMMODES_MAX_CPU_WA_BUFFER_SIZE,
+                                           0u, status, cleanup);
 #else /* CONFIG_MCUX_PSA_SGI_DOUBLE_CIPHER_ENABLE  */
     /* Allocate and initialize session */
     MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session,
-                                                  MCUXCLCIPHER_MAX_AES_CPU_WA_BUFFER_SIZE,
-                                                   0u, status, cleanup);
+                                           MCUXCLCIPHER_MAX_AES_CPU_WA_BUFFER_SIZE,
+                                           0u, status, cleanup);
 #endif /* CONFIG_MCUX_PSA_SGI_DOUBLE_CIPHER_ENABLE  */
 
     /* Initialize the PRNG */
@@ -237,8 +237,8 @@ psa_status_t sgi_transparent_cipher_encrypt(const psa_key_attributes_t *attribut
     /* Generate random CMAC key */
     /* Initialize the RNG context  */
     MCUXCL_ALLOCATE_AND_INITIALIZE_RNG(session,
-                                              MCUXCLRANDOMMODES_CTR_DRBG_AES256_CONTEXT_SIZE,
-                                              mcuxClRandomModes_Mode_CtrDrbg_AES256_DRG3, status, cleanup);
+                                       MCUXCLRANDOMMODES_CTR_DRBG_AES256_CONTEXT_SIZE,
+                                       mcuxClRandomModes_Mode_CtrDrbg_AES256_DRG3, status, cleanup);
 
     MCUX_CSSL_FP_FUNCTION_CALL_BEGIN(retRandGen, tokenRandGen, mcuxClRandom_generate(session,
                                                                                      cmac_key,
@@ -543,13 +543,13 @@ psa_status_t sgi_transparent_cipher_decrypt(const psa_key_attributes_t *attribut
 #if defined(CONFIG_MCUX_PSA_SGI_DOUBLE_CIPHER_ENABLE)
     /* Allocate larger work area for CMAC and RANDOM operations */
     MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session,
-                                                  MCUXCLRANDOMMODES_MAX_CPU_WA_BUFFER_SIZE,
-                                                   0u, status, cleanup);
+                                           MCUXCLRANDOMMODES_MAX_CPU_WA_BUFFER_SIZE,
+                                           0u, status, cleanup);
 #else /* CONFIG_MCUX_PSA_SGI_DOUBLE_CIPHER_ENABLE  */
     /* Allocate and initialize session */
     MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session,
-                                                  MCUXCLCIPHER_MAX_AES_CPU_WA_BUFFER_SIZE,
-                                                   0u, status, cleanup);
+                                           MCUXCLCIPHER_MAX_AES_CPU_WA_BUFFER_SIZE,
+                                           0u, status, cleanup);
 #endif /* CONFIG_MCUX_PSA_SGI_DOUBLE_CIPHER_ENABLE  */
 
     /* Initialize the PRNG */
@@ -578,8 +578,8 @@ psa_status_t sgi_transparent_cipher_decrypt(const psa_key_attributes_t *attribut
     /* Generate random CMAC key */
     /* Initialize the RNG context  */
     MCUXCL_ALLOCATE_AND_INITIALIZE_RNG(session,
-                                              MCUXCLRANDOMMODES_CTR_DRBG_AES256_CONTEXT_SIZE,
-                                              mcuxClRandomModes_Mode_CtrDrbg_AES256_DRG3, status, cleanup);
+                                       MCUXCLRANDOMMODES_CTR_DRBG_AES256_CONTEXT_SIZE,
+                                       mcuxClRandomModes_Mode_CtrDrbg_AES256_DRG3, status, cleanup);
 
     MCUX_CSSL_FP_FUNCTION_CALL_BEGIN(retRandGen, tokenRandGen, mcuxClRandom_generate(session,
                                                                                      cmac_key,
@@ -852,8 +852,8 @@ static psa_status_t cipher_common_setup(sgi_cipher_operation_t *operation,
 
     /* Allocate and initialize session */
     MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session,
-                                                  MCUXCLCIPHER_MAX_AES_CPU_WA_BUFFER_SIZE,
-                                                   0u, status, cleanup);
+                                           MCUXCLCIPHER_MAX_AES_CPU_WA_BUFFER_SIZE,
+                                           0u, status, cleanup);
 
     /* Initialize the PRNG */
     MCUXCL_INITIALIZE_PRNG(session, status, cleanup);
@@ -969,8 +969,8 @@ psa_status_t sgi_transparent_cipher_set_iv(sgi_cipher_operation_t *operation,
 
     /* Allocate and initialize session */
     MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session,
-                                                  MCUXCLCIPHER_MAX_AES_CPU_WA_BUFFER_SIZE,
-                                                   0u, status, cleanup);
+                                           MCUXCLCIPHER_MAX_AES_CPU_WA_BUFFER_SIZE,
+                                           0u, status, cleanup);
 
     /* Initialize the PRNG */
     MCUXCL_INITIALIZE_PRNG(session, status, cleanup);
@@ -1084,8 +1084,8 @@ psa_status_t sgi_transparent_cipher_update(sgi_cipher_operation_t *operation,
 
     /* Allocate and initialize session */
     MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session,
-                                                  MCUXCLCIPHER_MAX_AES_CPU_WA_BUFFER_SIZE,
-                                                   0u, status, cleanup);
+                                           MCUXCLCIPHER_MAX_AES_CPU_WA_BUFFER_SIZE,
+                                           0u, status, cleanup);
 
     /* Initialize the PRNG */
     MCUXCL_INITIALIZE_PRNG(session, status, cleanup);
@@ -1174,8 +1174,8 @@ psa_status_t sgi_transparent_cipher_finish(sgi_cipher_operation_t *operation,
 
     /* Initialize session */
     MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session,
-                                                  MCUXCLCIPHER_MAX_AES_CPU_WA_BUFFER_SIZE,
-                                                   0u, status, cleanup);
+                                           MCUXCLCIPHER_MAX_AES_CPU_WA_BUFFER_SIZE,
+                                           0u, status, cleanup);
 
     /* Initialize the PRNG */
     MCUXCL_INITIALIZE_PRNG(session, status, cleanup);

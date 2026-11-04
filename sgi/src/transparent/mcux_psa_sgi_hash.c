@@ -115,7 +115,11 @@ psa_status_t sgi_hash_setup(mcux_sgi_hash_operation_t *operation, psa_algorithm_
     mcuxClSession_Handle_t session = &sessionDesc;
 
     /* Allocate and initialize session */
-    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session, MCUXCLHASH_MAX_CPU_WA_BUFFER_SIZE, 0u, status, cleanup);
+    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session,
+                                           MCUXCLHASH_MAX_CPU_WA_BUFFER_SIZE,
+                                           0u,
+                                           status,
+                                           cleanup);
 
     /* Initialize the PRNG */
     MCUXCL_INITIALIZE_PRNG(session, status, cleanup);
@@ -260,7 +264,11 @@ psa_status_t sgi_hash_update(mcux_sgi_hash_operation_t *operation,
     mcuxClSession_Handle_t session = &sessionDesc;
 
     /* Allocate and initialize session */
-    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session, MCUXCLHASH_MAX_CPU_WA_BUFFER_SIZE, 0u, status, cleanup);
+    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session,
+                                           MCUXCLHASH_MAX_CPU_WA_BUFFER_SIZE,
+                                           0u,
+                                           status,
+                                           cleanup);
 
     /* Initialize the PRNG */
     MCUXCL_INITIALIZE_PRNG(session, status, cleanup);
@@ -341,7 +349,11 @@ psa_status_t sgi_hash_finish(mcux_sgi_hash_operation_t *operation,
     mcuxClSession_Handle_t session = &sessionDesc;
 
     /* Allocate and initialize session */
-    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session, MCUXCLHASH_MAX_CPU_WA_BUFFER_SIZE, 0u, status, cleanup);
+    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session,
+                                           MCUXCLHASH_MAX_CPU_WA_BUFFER_SIZE,
+                                           0u,
+                                           status,
+                                           cleanup);
 
     /* Initialize the PRNG */
     MCUXCL_INITIALIZE_PRNG(session, status, cleanup);
@@ -451,7 +463,11 @@ psa_status_t sgi_hash_compute(psa_algorithm_t alg,
     mcuxClSession_Handle_t session = &sessionDesc;
 
     /* Allocate and initialize session */
-    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session, MCUXCLHASH_MAX_CPU_WA_BUFFER_SIZE, 0u, status, cleanup);
+    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session,
+                                           MCUXCLHASH_MAX_CPU_WA_BUFFER_SIZE,
+                                           0u,
+                                           status,
+                                           cleanup);
 
     /* Initialize the PRNG */
     MCUXCL_INITIALIZE_PRNG(session, status, cleanup);

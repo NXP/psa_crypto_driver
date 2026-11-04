@@ -58,9 +58,9 @@
 /* Workarea sizing for the on-chip public-key derivation (secured scalar
  * multiplication Q = d * G) used by sgi_opaque_export_public_key. */
 #define SGI_OPAQUE_EXPORT_PUB_WACPU_SIZE                                      \
-    (MCUXCLECC_ARITHMETICOPERATION_SECURESCALARMULT_WACPU_SIZE)
+        (MCUXCLECC_ARITHMETICOPERATION_SECURESCALARMULT_WACPU_SIZE)
 #define SGI_OPAQUE_EXPORT_PUB_WAPKC_SIZE                                      \
-    (MCUXCLECC_ARITHMETICOPERATION_SECURESCALARMULT_WAPKC_SIZE_640)
+        (MCUXCLECC_ARITHMETICOPERATION_SECURESCALARMULT_WAPKC_SIZE_640)
 
 /* Raw derived public key is X||Y, each coordinate up to
  * MCUXCLECC_WEIERECC_MAX_SIZE_PRIMEP bytes (the largest supported prime field).
@@ -203,8 +203,8 @@ static psa_status_t sgi_opaque_duk_import_key(const psa_key_attributes_t *attrib
 
     /* Reject keys whose bit-length exceeds the PSA key-size ceiling. The PSA
      * core enforces "bits > PSA_MAX_KEY_BITS" from the value the driver import
-     * entry reports */
-    if (expected_plain > PSA_BITS_TO_BYTES(PSA_MAX_KEY_BITS)) {
+     * entry reports. */
+    if (expected_plain > PSA_BITS_TO_BYTES((size_t) PSA_MAX_KEY_BITS)) {
         return PSA_ERROR_NOT_SUPPORTED;
     }
 

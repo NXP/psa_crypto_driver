@@ -28,8 +28,7 @@
 #include <mcuxClCipher.h>
 #include <mcuxClCipherModes.h>
 #include <mcuxClMemory_Clear.h>
-#include <mcuxClExample_Session_Helper.h>
-#include <mcuxClExample_RNG_Helper.h>
+#include "mcux_psa_sgi_session_helper.h"
 
 #include <internal/mcuxClCipherModes_Sgi_Types.h>
 
@@ -73,6 +72,12 @@ static psa_status_t sgi_aes_cmac(const uint8_t *key, size_t key_len,
         return PSA_ERROR_BUFFER_TOO_SMALL;
     }
 
+    /* Reject a key length that could not legitimately arrive here (max AES
+     * key is 32 bytes) */
+    if (key_len > 32u) {
+        return PSA_ERROR_INVALID_ARGUMENT;
+    }
+
     /* Describe a plaintext (LOCAL_STORAGE) AES key for the CMAC operation. */
     psa_set_key_type(&attributes, PSA_KEY_TYPE_AES);
     psa_set_key_bits(&attributes, PSA_BYTES_TO_BITS(key_len));
@@ -90,9 +95,10 @@ static psa_status_t sgi_aes_cmac(const uint8_t *key, size_t key_len,
     mcuxClSession_Descriptor_t sessionDesc = { 0 };
     mcuxClSession_Handle_t     session = &sessionDesc;
 
-    MCUXCLEXAMPLE_ALLOCATE_AND_INITIALIZE_SESSION(session,
-                                                  MCUXCLMAC_MAX_CPU_WA_BUFFER_SIZE, 0u);
-    MCUXCLEXAMPLE_INITIALIZE_PRNG(session);
+    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session,
+                                           MCUXCLMAC_MAX_CPU_WA_BUFFER_SIZE, 0u,
+                                           status, cleanup);
+    MCUXCL_INITIALIZE_PRNG(session, status, cleanup);
 
     mcuxClKey_Descriptor_t keyDesc;
     status = sgi_create_key_descriptor(&attributes, key, key_len, &keyDesc);
@@ -124,6 +130,8 @@ cleanup:
         status = PSA_ERROR_CORRUPTION_DETECTED;
     } else if ((MCUXCLSESSION_STATUS_OK != d_result) && (status == PSA_SUCCESS)) {
         status = PSA_ERROR_GENERIC_ERROR;
+    } else {
+        /* Session destroyed cleanly; status already reflects the outcome. */
     }
     MCUX_CSSL_FP_FUNCTION_CALL_END();
 
@@ -307,8 +315,8 @@ psa_status_t mcux_psa_sgi_ble_kdf_input_bytes(
         return PSA_ERROR_BAD_STATE;
     }
 
-    switch (step) {
-    case PSA_KEY_DERIVATION_INPUT_SECRET:
+
+    if (step == PSA_KEY_DERIVATION_INPUT_SECRET) {
         /* Single-use: reject a second SECRET instead of overwriting. */
         if (operation->secret_len != 0u) {
             return PSA_ERROR_BAD_STATE;
@@ -330,8 +338,7 @@ psa_status_t mcux_psa_sgi_ble_kdf_input_bytes(
         (void) memcpy(operation->secret, data, data_length);
         operation->secret_len = (uint8_t) data_length;
         return PSA_SUCCESS;
-
-    case PSA_KEY_DERIVATION_INPUT_INFO:
+    } else if (step == PSA_KEY_DERIVATION_INPUT_INFO) {
         /* Single-use: reject a second INFO instead of overwriting. */
         if (operation->info_len != 0u) {
             return PSA_ERROR_BAD_STATE;
@@ -356,8 +363,7 @@ psa_status_t mcux_psa_sgi_ble_kdf_input_bytes(
         (void) memcpy(operation->info, data, data_length);
         operation->info_len = (uint8_t) data_length;
         return PSA_SUCCESS;
-
-    default:
+    } else {
         return PSA_ERROR_INVALID_ARGUMENT;
     }
 }
@@ -508,5 +514,3 @@ psa_status_t mcux_psa_sgi_ble_kdf_abort(
     }
     return PSA_SUCCESS;
 }
-
-

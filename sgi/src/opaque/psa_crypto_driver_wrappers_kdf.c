@@ -73,7 +73,8 @@ psa_status_t psa_driver_wrapper_key_derivation_setup(
 
         /* The wrapper owns the driver-context union member and the capacity
          * policy for its algorithms; the PSA core sees only neutral calls. */
-        memset(&operation->ctx.kdf_ext.drv, 0, sizeof(operation->ctx.kdf_ext.drv));
+        (void) memset(&operation->ctx.kdf_ext.drv, 0,
+                     sizeof(operation->ctx.kdf_ext.drv));
         status = mcux_psa_sgi_ble_kdf_setup(&operation->ctx.kdf_ext.drv.sgi_ble_kdf, alg);
         if (status == PSA_SUCCESS) {
             /* Upper bound on derivable output: F5 yields MacKey||LTK

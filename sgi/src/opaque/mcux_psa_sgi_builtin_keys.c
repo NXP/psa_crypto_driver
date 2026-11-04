@@ -226,10 +226,10 @@ psa_status_t sgi_opaque_get_builtin_key(psa_drv_slot_number_t slot_number,
 
     /* Descriptor, not key material: the built-in key ID, big-endian, matching
      * the byte order the DUK blob metadata uses. */
-    key_buffer[0] = (uint8_t) (desc->key_id >> 24u);
-    key_buffer[1] = (uint8_t) (desc->key_id >> 16u);
-    key_buffer[2] = (uint8_t) (desc->key_id >> 8u);
-    key_buffer[3] = (uint8_t) (desc->key_id);
+    key_buffer[0] = (uint8_t) ((desc->key_id >> 24u) & 0xFFu);
+    key_buffer[1] = (uint8_t) ((desc->key_id >> 16u) & 0xFFu);
+    key_buffer[2] = (uint8_t) ((desc->key_id >> 8u) & 0xFFu);
+    key_buffer[3] = (uint8_t) (desc->key_id & 0xFFu);
 
     *key_buffer_length = SGI_BUILTIN_KEY_DESCRIPTOR_SIZE;
 
