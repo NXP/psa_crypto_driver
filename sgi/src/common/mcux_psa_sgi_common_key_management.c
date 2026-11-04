@@ -23,6 +23,8 @@
 #include <mcuxClKey.h>
 #include <mcuxClKey_Types.h>
 #include <mcuxClKey_Functions.h>
+#include <mcuxClCipher.h>
+#include <mcuxClCipherModes.h>
 #include <internal/mcuxClKey_Internal.h>
 #include <internal/mcuxClCipherModes_Sgi_Types.h>
 #include <mcuxClAes.h>
@@ -32,6 +34,7 @@
 #include <mcuxClToolchain.h>
 #include <mcuxCsslFlowProtection.h>
 #include <internal/mcuxClEcc_Weier_Internal.h>
+#include "mcux_psa_sgi_session_helper.h"
 
 /* =========================================================================
  * Internal: map PSA ECC key pair type + bits to mcuxClKey_TypeDescriptor_t
@@ -638,4 +641,104 @@ psa_status_t sgi_ecc_derive_public_key(
     *out_public_key_length = point_size;
 
     return PSA_SUCCESS;
+}
+
+/* =========================================================================
+ * sgi_aes_ecb_block_unlocked / sgi_aes_ecb_block
+ *
+ * Shared AES single-block ECB encryption (the BLE e() primitive). Extracted
+ * so the BLE KDF and the NBU blob wrapping paths use one implementation with
+ * an explicit, documented mutex contract instead of two near-identical copies.
+ * ========================================================================= */
+
+psa_status_t sgi_aes_ecb_block_unlocked(const uint8_t *key, size_t key_len,
+                                        const uint8_t *input, size_t input_len,
+                                        uint8_t *output)
+{
+    psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
+    psa_key_attributes_t attributes = PSA_KEY_ATTRIBUTES_INIT;
+
+    if ((key == NULL) || (input == NULL) || (output == NULL)) {
+        return PSA_ERROR_INVALID_ARGUMENT;
+    }
+
+    /* Only AES-128/192/256 keys are valid; this also bounds key_len so
+     * the PSA_BYTES_TO_BITS() conversion below cannot wrap. */
+    if ((key_len != 16u) && (key_len != 24u) && (key_len != 32u)) {
+        return PSA_ERROR_INVALID_ARGUMENT;
+    }
+
+    psa_set_key_type(&attributes, PSA_KEY_TYPE_AES);
+    psa_set_key_bits(&attributes, PSA_BYTES_TO_BITS(key_len));
+    psa_set_key_usage_flags(&attributes, PSA_KEY_USAGE_ENCRYPT);
+    psa_set_key_algorithm(&attributes, PSA_ALG_ECB_NO_PADDING);
+    psa_set_key_lifetime(&attributes,
+                         PSA_KEY_LIFETIME_FROM_PERSISTENCE_AND_LOCATION(
+                             PSA_KEY_LIFETIME_VOLATILE,
+                             PSA_KEY_LOCATION_LOCAL_STORAGE));
+
+    mcuxClSession_Descriptor_t sessionDesc = { 0 };
+    mcuxClSession_Handle_t     session = &sessionDesc;
+
+    MCUXCL_ALLOCATE_AND_INITIALIZE_SESSION(session,
+                                           MCUXCLCIPHER_MAX_AES_CPU_WA_BUFFER_SIZE, 0u,
+                                           status, cleanup);
+    MCUXCL_INITIALIZE_PRNG(session, status, cleanup);
+
+    mcuxClKey_Descriptor_t keyDesc;
+    status = sgi_create_key_descriptor(&attributes, key, key_len, &keyDesc);
+    if (PSA_SUCCESS != status) {
+        goto cleanup;
+    }
+
+    uint32_t output_length_tmp = 0u;
+
+    MCUX_CSSL_FP_FUNCTION_CALL_BEGIN(e_status, e_token,
+                                     mcuxClCipher_encrypt(session,
+                                                          (mcuxClKey_Handle_t) &keyDesc,
+                                                          mcuxClCipher_Mode_AES_ECB_NoPadding,
+                                                          NULL, 0u,
+                                                          input, input_len,
+                                                          output, &output_length_tmp));
+
+    if ((MCUX_CSSL_FP_FUNCTION_CALLED(mcuxClCipher_encrypt) != e_token) ||
+        (MCUXCLCIPHER_STATUS_OK != e_status)) {
+        status = PSA_ERROR_HARDWARE_FAILURE;
+        goto cleanup;
+    }
+    MCUX_CSSL_FP_FUNCTION_CALL_END();
+
+    status = PSA_SUCCESS;
+
+cleanup:
+    MCUX_CSSL_FP_FUNCTION_CALL_BEGIN(d_result, d_token, mcuxClSession_destroy(session));
+    if (MCUX_CSSL_FP_FUNCTION_CALLED(mcuxClSession_destroy) != d_token) {
+        status = PSA_ERROR_CORRUPTION_DETECTED;
+    } else if ((MCUXCLSESSION_STATUS_OK != d_result) && (status == PSA_SUCCESS)) {
+        status = PSA_ERROR_GENERIC_ERROR;
+    }
+    MCUX_CSSL_FP_FUNCTION_CALL_END();
+
+    return status;
+}
+
+psa_status_t sgi_aes_ecb_block(const uint8_t *key, size_t key_len,
+                               const uint8_t *input, size_t input_len,
+                               uint8_t *output)
+{
+    psa_status_t status;
+
+    if (mcux_mutex_lock(&sgi_hwcrypto_mutex) != 0) {
+        return PSA_ERROR_SERVICE_FAILURE;
+    }
+
+    status = sgi_aes_ecb_block_unlocked(key, key_len, input, input_len, output);
+
+    if (mcux_mutex_unlock(&sgi_hwcrypto_mutex) != 0) {
+        if (status == PSA_SUCCESS) {
+            status = PSA_ERROR_SERVICE_FAILURE;
+        }
+    }
+
+    return status;
 }

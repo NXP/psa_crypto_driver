@@ -280,6 +280,17 @@ exit_unlock:
 #endif /* MCUXCL_FEATURE_KEY_DERIVATION */
 }
 
+bool sgi_ssrk_is_ready(void)
+{
+#if defined(MCUXCL_FEATURE_KEY_DERIVATION)
+    return s_ssrk_valid;
+#else
+    /* No derivation step on this platform: the DUK in the SGI key slot is used
+     * directly as the wrapping key, so it is always available. */
+    return true;
+#endif /* MCUXCL_FEATURE_KEY_DERIVATION */
+}
+
 void sgi_ssrk_zeroize(void)
 {
 #if defined(MCUXCL_FEATURE_KEY_DERIVATION)

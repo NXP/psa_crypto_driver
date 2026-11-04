@@ -41,6 +41,8 @@
  *     No derivation step is performed; sgi_ssrk_derive_if_needed() is a no-op.
  */
 
+#include <stdbool.h>
+
 #include "psa/crypto.h"
 
 #ifdef __cplusplus
@@ -163,6 +165,21 @@ psa_status_t sgi_duk_blob_unseal(psa_key_attributes_t *attributes,
  * @retval PSA_ERROR_HARDWARE_FAILURE  CKDF or key-load operation failed.
  */
 psa_status_t sgi_ssrk_derive_if_needed(void);
+
+/**
+ * @brief Query whether the blob wrapping key is usable.
+ *
+ * Used by the PSA built-in key entry point (sgi_opaque_get_builtin_key) so it
+ * can report PSA_ERROR_BAD_STATE rather than handing out the identity of a key
+ * whose material does not exist yet.
+ *
+ * On platforms WITHOUT MCUXCL_FEATURE_KEY_DERIVATION there is no derived SSRK:
+ * the DUK in the SGI key slot is used directly as the wrapping key and is
+ * always available, so this returns true unconditionally.
+ *
+ * @return true if seal/unseal can be performed, false otherwise.
+ */
+bool sgi_ssrk_is_ready(void);
 
 /**
  * @brief Zeroize the cached SSRK (e.g., on psa_crypto_deinit()).

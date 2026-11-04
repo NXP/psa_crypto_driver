@@ -56,5 +56,8 @@
 
 /* Opaque driver entry points */
 #include "mcux_psa_sgi_opaque_key_generation.h"
+#include "mcux_psa_sgi_ble_kdf.h"
+#include "mcux_psa_sgi_nbu_blob.h"
+#include "mcux_psa_sgi_builtin_keys.h"
 
 #endif /* SGI_H */

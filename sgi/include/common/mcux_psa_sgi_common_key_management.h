@@ -99,6 +99,48 @@ psa_status_t sgi_ecc_derive_public_key(
     size_t out_public_key_size,
     size_t *out_public_key_length);
 
+/**
+ * @brief AES single-block ECB encryption - the BLE e() primitive (unlocked).
+ *
+ * Encrypts one block (@p input_len bytes, must be a single AES block) with the
+ * raw AES key @p key using ECB / no padding. This is the shared implementation
+ * used by the BLE F5/ESK KDF and the NBU blob wrapping paths.
+ *
+ * @warning This function does NOT take @ref sgi_hwcrypto_mutex. The caller
+ *          MUST hold sgi_hwcrypto_mutex for the duration of the call. Use
+ *          sgi_aes_ecb_block() instead if the mutex is not already held.
+ *
+ * @param[in]  key       Raw AES key material.
+ * @param[in]  key_len   Length of @p key in bytes (16 or 32).
+ * @param[in]  input     Input block (@p input_len bytes).
+ * @param[in]  input_len Length of @p input in bytes (one AES block, 16).
+ * @param[out] output    Output block buffer (at least @p input_len bytes).
+ *
+ * @retval PSA_SUCCESS on success, or a PSA error code otherwise.
+ */
+psa_status_t sgi_aes_ecb_block_unlocked(const uint8_t *key, size_t key_len,
+                                        const uint8_t *input, size_t input_len,
+                                        uint8_t *output);
+
+/**
+ * @brief AES single-block ECB encryption - the BLE e() primitive (locking).
+ *
+ * Locking wrapper around sgi_aes_ecb_block_unlocked(): acquires
+ * @ref sgi_hwcrypto_mutex, performs the single-block encryption, and releases
+ * the mutex. Use this when the mutex is not already held by the caller.
+ *
+ * @param[in]  key       Raw AES key material.
+ * @param[in]  key_len   Length of @p key in bytes (16 or 32).
+ * @param[in]  input     Input block (@p input_len bytes).
+ * @param[in]  input_len Length of @p input in bytes (one AES block, 16).
+ * @param[out] output    Output block buffer (at least @p input_len bytes).
+ *
+ * @retval PSA_SUCCESS on success, or a PSA error code otherwise.
+ */
+psa_status_t sgi_aes_ecb_block(const uint8_t *key, size_t key_len,
+                               const uint8_t *input, size_t input_len,
+                               uint8_t *output);
+
 #ifdef __cplusplus
 }
 #endif

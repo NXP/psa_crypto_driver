@@ -75,7 +75,25 @@ if(CONFIG_BUILD_WITH_TFM)
         ${TFM_PSA_COMPILE_DEFS}
         PSA_CRYPTO_DRIVER_PKC
         PSA_CRYPTO_DRIVER_SGI
+        # Tells the SGI transparent init that the opaque layer is present, so it
+        # prepares the DUK-derived SSRK and the NBU built-in key material at
+        # psa_crypto_init() time and zeroizes them on free.
+        PSA_CRYPTO_DRIVER_SGI_OPAQUE
     )
+
+    # BLE Advanced Secure Mode add-on (NBU keys over BRIC, BLE vendor KDFs)
+    # only exists on the radio SoCs (MCXW70 / KW43). VENDOR_KDF enables the
+    # kdf_ext layer: psa_crypto.c then renames its key-derivation API and
+    # kdf_ext provides the public psa_key_derivation_* entry points. The
+    # matching sources are added by the shared block in ../CMakeLists.txt
+    # under the same condition.
+    if(CONFIG_SGI_PKC_PLATFORM_MCXW)
+      target_compile_definitions(McuxPsaCryptoDriverSgiPkc
+        PUBLIC
+          PSA_CRYPTO_DRIVER_VENDOR_KDF
+          PSA_CRYPTO_DRIVER_SGI_NBU
+      )
+    endif()
 
     target_compile_options(
         McuxPsaCryptoDriverSgiPkc

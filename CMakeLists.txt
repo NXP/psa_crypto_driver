@@ -249,7 +249,24 @@ else()
 		PSA_CRYPTO_DRIVER_PKC
 		PSA_CRYPTO_DRIVER_THREAD_EN
 		MBEDTLS_MCUX_USE_TRNG_AS_ENTROPY_SEED
+		# Tells the SGI transparent init that the opaque layer is present, so it
+		# prepares the DUK-derived SSRK and the NBU built-in key material at
+		# psa_crypto_init() time and zeroizes them on free.
+		PSA_CRYPTO_DRIVER_SGI_OPAQUE
 	)
+
+	# BLE Advanced Secure Mode add-on (NBU keys over BRIC, BLE vendor KDFs
+	# through kdf_ext) only exists on the radio SoCs (MCXW70 / KW43).
+	if(CONFIG_SGI_PKC_PLATFORM_MCXW)
+		zephyr_compile_definitions(
+			# Vendor-neutral guard enabling the PSA core's key-derivation
+			# driver-wrapper dispatch. Must be visible to the MbedTLS module
+			# too, because psa_crypto.c compiles those path under it; if only the
+			# driver library saw it, the wrapper would be compiled but never called.
+			PSA_CRYPTO_DRIVER_VENDOR_KDF
+			PSA_CRYPTO_DRIVER_SGI_NBU
+		)
+	endif()
 
 
 	# HW drivers (dependency for Crypto IP/Clib)
@@ -330,6 +347,7 @@ endif()
 		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/include/common
 		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/include/transparent
 		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/include/opaque
+		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/kdf_ext/include
 		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/osal/
 		#${CMAKE_CURRENT_LIST_DIR}/osal/zephyr
 		"$<TARGET_PROPERTY:McuxSgiPkc,INTERFACE_INCLUDE_DIRECTORIES>"
@@ -348,6 +366,14 @@ endif()
 		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/src/transparent/mcux_psa_sgi_hash.c
 		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/src/transparent/mcux_psa_sgi_init.c
 		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/src/transparent/mcux_psa_sgi_mac.c
+		# SGI opaque driver: DUK blob keystore, built-in keys and the KDF
+		# driver-wrapper dispatch. The PSA core dispatches the SGI key
+		# locations to sgi_opaque_*, so these are always compiled; the NBU
+		# add-on is added below for the radio SoCs only.
+		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/src/opaque/mcux_psa_sgi_duk_blob.c
+		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/src/opaque/mcux_psa_sgi_opaque_key_generation.c
+		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/src/opaque/mcux_psa_sgi_builtin_keys.c
+		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/src/opaque/psa_crypto_driver_wrappers_kdf.c
 		# Include
 		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/include/common/mcux_psa_sgi_common_init.h
 		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/include/common/mcux_psa_sgi_session_helper.h
@@ -357,7 +383,29 @@ endif()
 		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/include/transparent/mcux_psa_sgi_hash.h
 		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/include/transparent/mcux_psa_sgi_init.h
 		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/include/transparent/mcux_psa_sgi_mac.h
+		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/include/opaque/mcux_psa_sgi_duk_blob.h
+		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/include/opaque/mcux_psa_sgi_opaque_key_generation.h
+		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/include/opaque/mcux_psa_sgi_opaque_key_locations.h
+		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/include/opaque/mcux_psa_sgi_ble_kdf.h
+		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/include/opaque/mcux_psa_sgi_nbu_blob.h
+		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/include/opaque/mcux_psa_sgi_builtin_keys.h
+		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/include/opaque/psa_crypto_driver_wrappers_kdf.h
+		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/kdf_ext/include/mcux_psa_kdf_ext_ctx.h
+		${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/kdf_ext/include/mcux_psa_kdf_ext_core_rename.h
 	)
+
+	# SGI NBU add-on (BLE Advanced Secure Mode): NBU built-in keys published
+	# over BRIC, the BLE vendor KDFs and the kdf_ext layer that exposes them
+	# through psa_key_derivation_*. BRIC only exists on MCXW70 / KW43.
+	if(CONFIG_SGI_PKC_PLATFORM_MCXW)
+		target_sources(
+			McuxPsaCryptoDriverSgiPkc
+			PRIVATE
+			${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/src/opaque/mcux_psa_sgi_ble_kdf.c
+			${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/sgi/src/opaque/mcux_psa_sgi_nbu_blob.c
+			${NXP_MODULE_PSA_CRYPTO_DRIVER_PATH}/kdf_ext/src/mcux_psa_kdf_ext.c
+		)
+	endif()
 
 	# PKC PSA driver include paths
 	target_include_directories(

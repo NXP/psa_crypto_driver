@@ -75,6 +75,66 @@ The blob wrapping key is selected at build time:
 Since keys in this location are stored as plaintext in ITS at runtime,
 crypto operations (cipher, AEAD, MAC, sign/verify) use the plaintext
 key buffer directly - the same path as `PSA_KEY_LOCATION_LOCAL_STORAGE`.
+
+## `PSA_CRYPTO_SGI_LOCATION_NBU_ESK_BLOB_STORAGE`
+
+Opaque location for the BLE Advanced Secure Mode session key. Keys are
+derived here and, on export, wrapped for the NBU / LE controller as a
+16-byte blob `ESK = e(NBU_DKEY_SK, SK)`, where `e()` is a single-block
+AES-128 ECB encryption and `NBU_DKEY_SK` is a 16-byte built-in key
+generated randomly once per boot.
+
+Supported operations: `psa_key_derivation_output_key()`, `psa_export_key()`.
+
+## `PSA_CRYPTO_SGI_LOCATION_NBU_EIRK_BLOB_STORAGE`
+
+Opaque location for the BLE Advanced Secure Mode Identity Resolving Key
+(IRK). On export the key is wrapped for the LE controller as a 16-byte
+blob `EIRK = e(NBU_DKEY_IRK, IRK)`, consumed over the PKB bus and valid
+only until the next reset (`NBU_DKEY_IRK` is regenerated per boot).
+
+Supported operations: `psa_generate_key()`, `psa_import_key()`,
+`psa_export_key()`.
+
+Import accepts two formats, distinguished by input length (PSA has no
+import format specifier):
+* 16-byte plaintext IRK, stored verbatim in ITS, or
+* 44-byte DUK / ELKE-format blob (`SGI_DUK_BLOB_SIZE(16)`), unsealed to
+  recover the 16-byte plaintext IRK.
+
+Note: import and export are intentionally not inverse operations. Import
+consumes a persistent device-unique blob (or plaintext), while export
+produces a transient controller-bound EIRK blob.
+
+### NBU built-in keys
+
+`NBU_DKEY_SK` and `NBU_DKEY_IRK` are 16-byte keys generated randomly once
+per boot and handed to the NBU controller by writing them into the BRIC
+`KEY0` / `KEY1` (PKB bus) registers. They are the wrapping keys for the
+ESK and EIRK export blobs respectively.
+
+#### BRIC usage contract (host / NBU)
+
+The driver only *stores* the keys in the BRIC key_store; it does not make
+them usable by the LTC on its own. The application and the NBU firmware are
+responsible for the rest:
+
+1. **Publish first.** The host application calls
+   `sgi_nbu_keys_publish_to_nbu()` after `psa_crypto_init()` and after the
+   radio power domain is up. This writes `NBU_DKEY_SK` to BRIC `KEY0` and
+   `NBU_DKEY_IRK` to BRIC `KEY1`.
+2. **NBU selects the key.** Only after the keys are published may the NBU
+   firmware use them: it writes `BRIC_CONFIG.KEY_INDEX` (0 = `KEY0`,
+   1 = `KEY1`) to move the selected key into the LTC before unwrapping an
+   ESK or EIRK blob. The driver never writes `KEY_INDEX`.
+3. **Serialization is the user's responsibility.** BRIC has no hardware
+   arbitration between the host and the NBU, and the driver takes no lock
+   and does no handshake with the NBU. The application must make sure the
+   NBU is not using BRIC while `sgi_nbu_keys_publish_to_nbu()` or
+   `sgi_nbu_keys_refresh()` (which publishes again) runs - for example by
+   publishing after radio bring-up but before the link layer starts, or
+   between connections.
+
   # Additional Optional Features
 
   * **Double cipher with CMAC verification** - When enabled, cipher
@@ -150,4 +210,13 @@ key buffer directly - the same path as `PSA_KEY_LOCATION_LOCAL_STORAGE`.
         * `PSA_ALG_ECDH` (Weierstrass curves: SECP_R1, SECP_K1, BRAINPOOL_P_R1),
           raw shared secret only
 
+## Vendor BLE Key Derivation
 
+Two NXP vendor key-derivation algorithms support the BLE Advanced Secure
+Mode use cases. Both live in the PSA vendor algorithm range and report true
+for `PSA_ALG_IS_KEY_DERIVATION()`.
+
+| Algorithm             | Value      | Purpose                                    |
+|-----------------------|------------|--------------------------------------------|
+| `PSA_ALG_BLE_F5`      | 0x88000001 | LE Secure Connections F5 (LTK + MAC key)   |
+| `PSA_ALG_BLE_NXP_ESK` | 0x88000002 | Advanced Secure Mode session key `e(LTK, SKD)` |

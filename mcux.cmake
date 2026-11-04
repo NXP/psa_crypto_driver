@@ -626,12 +626,37 @@ if(CONFIG_MCUX_COMPONENT_component.psa_crypto_driver.sgi.opaque)
     SOURCES
     sgi/include/opaque/mcux_psa_sgi_duk_blob.h
     sgi/include/opaque/mcux_psa_sgi_opaque_key_generation.h
+    sgi/include/opaque/mcux_psa_sgi_opaque_key_locations.h
+    sgi/include/opaque/mcux_psa_sgi_ble_kdf.h
+    sgi/include/opaque/mcux_psa_sgi_nbu_blob.h
+    sgi/include/opaque/mcux_psa_sgi_builtin_keys.h
+    sgi/include/opaque/psa_crypto_driver_wrappers_kdf.h
     sgi/src/opaque/mcux_psa_sgi_duk_blob.c
     sgi/src/opaque/mcux_psa_sgi_opaque_key_generation.c
+    sgi/src/opaque/mcux_psa_sgi_builtin_keys.c
+    sgi/src/opaque/psa_crypto_driver_wrappers_kdf.c
+
     BASE_PATH
     ${SdkRootDirPath}/components/psa_crypto_driver/)
   mcux_add_include(INCLUDES sgi/include/opaque BASE_PATH
                    ${SdkRootDirPath}/components/psa_crypto_driver/)
+  # Tells the SGI transparent init (mcux_psa_sgi_init.c) that the opaque layer
+  # is present, so it can prepare the DUK-derived SSRK at psa_crypto_init()
+  # time and zeroize it on free.
+  mcux_add_macro("-DPSA_CRYPTO_DRIVER_SGI_OPAQUE")
+endif()
+
+# SGI NBU add-on (BLE Advanced Secure Mode): NBU built-in keys published to
+# the NBU over BRIC, the NBU_ESK / NBU_EIRK key locations and the BLE vendor
+# KDFs. Only offered on the radio devices that have BRIC (KW43 / MCXW70).
+if(CONFIG_MCUX_COMPONENT_component.psa_crypto_driver.sgi.nbu)
+  mcux_add_source(
+    SOURCES
+    sgi/src/opaque/mcux_psa_sgi_ble_kdf.c
+    sgi/src/opaque/mcux_psa_sgi_nbu_blob.c
+    BASE_PATH
+    ${SdkRootDirPath}/components/psa_crypto_driver/)
+  mcux_add_macro("-DPSA_CRYPTO_DRIVER_SGI_NBU")
 endif()
 
 if(CONFIG_MCUX_COMPONENT_component.psa_crypto_driver.sgi)
@@ -664,6 +689,26 @@ if(CONFIG_MCUX_COMPONENT_component.psa_crypto_driver.spake2p)
     ${SdkRootDirPath}/components/psa_crypto_driver/)
   mcux_add_include(INCLUDES pake_ext/include BASE_PATH
                    ${SdkRootDirPath}/components/psa_crypto_driver/)
+endif()
+
+####### KDF_EXT ########
+
+# NXP vendor key-derivation extension (temporary, until the PSA core ships a
+# key-derivation driver model). Sources, include path and the guard macro are
+# added together so they cannot diverge: the guard is what makes the PSA core
+# include mcux_psa_kdf_ext_core_rename.h and mcux_psa_kdf_ext_ctx.h from this
+# include path.
+if(CONFIG_MCUX_COMPONENT_component.psa_crypto_driver.kdf_ext)
+  mcux_add_source(
+    SOURCES
+    kdf_ext/include/mcux_psa_kdf_ext_ctx.h
+    kdf_ext/include/mcux_psa_kdf_ext_core_rename.h
+    kdf_ext/src/mcux_psa_kdf_ext.c
+    BASE_PATH
+    ${SdkRootDirPath}/components/psa_crypto_driver/)
+  mcux_add_include(INCLUDES kdf_ext/include BASE_PATH
+                   ${SdkRootDirPath}/components/psa_crypto_driver/)
+  mcux_add_macro("-DPSA_CRYPTO_DRIVER_VENDOR_KDF")
 endif()
 
 ####### PKC ########

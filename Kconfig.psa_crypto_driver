@@ -359,6 +359,25 @@
         # the entire SGI Opaque component.
         select MCUX_COMPONENT_component.psa_crypto_driver.sgi.opaque.key_locations
 
+    config MCUX_COMPONENT_component.psa_crypto_driver.sgi.nbu
+        bool "SGI NBU keys (BLE Advanced Secure Mode)"
+        depends on MCUX_DEPENDENCY_COMPONENT_component.sgi_pkc.is_device.MCXW7X
+        depends on MCUX_COMPONENT_component.psa_crypto_driver.sgi.opaque
+        default y
+        select MCUX_COMPONENT_component.psa_crypto_driver.kdf_ext
+        help
+          Connectivity add-on of the SGI opaque driver: NBU built-in keys
+          published to the NBU over BRIC, the NBU_ESK / NBU_EIRK key locations
+          and the BLE vendor KDFs (via kdf_ext). Only available on devices
+          with BRIC (KW43 / MCXW70).
+
+    config MCUX_COMPONENT_component.psa_crypto_driver.kdf_ext
+        bool "Vendor key-derivation extension (kdf_ext)"
+        help
+          Temporary NXP layer providing the public PSA key-derivation API for
+          vendor (driver-only) KDF algorithms; every other algorithm is
+          forwarded to the unmodified PSA core implementation.
+
     config MCUX_COMPONENT_component.psa_crypto_driver.sgi
         bool "SGI"
         select MCUX_COMPONENT_component.psa_crypto_driver
