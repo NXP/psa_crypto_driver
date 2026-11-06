@@ -1,4 +1,4 @@
-# ELE HSEB Port for the PSA Crypto API
+# ELE HSEB
 
 ## Key Management and Key Catalogs
 
@@ -15,7 +15,7 @@ Please refer to the [Additional optional features](#additional-optional-features
 section and the ELE HSEB component documentation for more details on manual
 catalog initialization and configuration customization.
 
-# Additional optional features
+## Additional optional features
 The ELE HSEB PSA driver supports the following optional features
 that can be configured with their respective Kconfig options:
 
@@ -50,7 +50,7 @@ that can be configured with their respective Kconfig options:
   will be automatically included by the ELE HSEB PSA driver during compilation.
   Otherwise the application include paths need to be updated by the user.
 
-# Hardware Limitations
+## Hardware Limitations
 
 The ELE HSEB PSA driver implementation is subject to the following hardware
 limitations.
@@ -67,7 +67,7 @@ limitations.
 * For PSA_KEY_TYPE_HMAC, the only supported key bit sizes are in the range
   [128, 1024].
 
-# Persistent Key Behavior
+## Persistent Key Behavior
 
 This device does not support exporting key blobs for all key types.
 The default and only enabled way for supporting persistent keys is to keep the
@@ -75,7 +75,7 @@ key material in the internal HSE-B keystore and to reference it via
 its key handle. This key handle is stored in the PSA persistent storage backend.
 Below are notes on the implementation to enable this approach.
 
-## NVM Mirror Synchronization After Power-on Reset
+### NVM Mirror Synchronization After Power-on Reset
 
 The internal HSE-B keystore state is explicitly mirrored in a runtime layer
 for the HSE-B component. This mirror is not persistent and needs to be restored
@@ -88,7 +88,7 @@ calls `sync_nvm_key_mirror()` after `HKF_Init()` to probe each NVM slot via
 `GetKeyInfo()` and mark occupied slots with `HKF_MarkAsAllocated()`, restoring
 the mirror to match actual HSE-B state.
 
-## Duplicate Persistent Key ID Prevention
+### Duplicate Persistent Key ID Prevention
 
 Before allocating an HSE-B NVM slot for a persistent key, `psa_generate_key()`
 and `psa_import_key()` check whether the key ID already exists in PSA ITS
@@ -98,7 +98,7 @@ checks for key existence only *after* the key generation or key import call to
 the driver. This way we prevent orphaned NVM slots that would otherwise result
 from `psa_fail_key_creation()` bypassing a call to `destroy_key` driver wrapper.
 
-# Supported Algorithms by Location
+## Supported Algorithms by Location
 
 | Category                      | Algorithm / Hash                                            | Key Info                                                        | LOCAL_STORAGE      | ELE_HSEB (opaque)   |
 | ----------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------- | ------------------ | ------------------- |

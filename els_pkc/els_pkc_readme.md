@@ -1,4 +1,4 @@
-# PSA Key Locations
+# ELS S50
 
 ## PSA_KEY_LOCATION_S50_ENC_STORAGE_KEY
 
@@ -72,3 +72,7 @@
 | **Key copy (psa_copy_key)**   | -              | not supported                | not supported                       | supported                              |
 
 > **Key constraint for internal locations (BLOB):** AES keys must be 128 or 256 bits - **192-bit is not supported**.
+
+**Cache (RT700):** The memory used by ELS / PKC must not be cached. XCACHE0
+and XCACHE1 must currently be disabled when the ELS_PKC port is used, see
+`BOARD_InitHardware()` in the RT700 PSA examples.

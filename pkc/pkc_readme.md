@@ -1,4 +1,4 @@
-# PKC Component for the PSA Crypto API
+# PKC
 
 ## Architecture
 

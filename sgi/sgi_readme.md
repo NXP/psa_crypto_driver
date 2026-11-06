@@ -1,4 +1,4 @@
-# SGI Port for the PSA Crypto API
+# SGI
 
 ## Key Locations
 
@@ -145,9 +145,10 @@ responsible for the rest:
     Kconfig option.
 
     *Disabled by default*.
-# Cryptographic Support for Given Key Locations
 
-## Keyless Algorithms
+## Cryptographic Support for Given Key Locations
+
+### Keyless Algorithms
 
 * Hash
     * One-Go and Multipart:
@@ -161,7 +162,7 @@ responsible for the rest:
         * `PSA_ALG_SHA3_512` (gated by `MCUXCL_FEATURE_HASH_C_SHA3` + `PSA_WANT_ALG_SHA3_512`)
 
 
-## `PSA_KEY_LOCATION_LOCAL_STORAGE`
+### `PSA_KEY_LOCATION_LOCAL_STORAGE`
 
 * Cipher
     * Unauthenticated

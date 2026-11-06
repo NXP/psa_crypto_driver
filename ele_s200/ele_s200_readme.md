@@ -1,4 +1,4 @@
-# Key Locations
+# ELE S2xx
 
 This section outlines the different key storage locations supported by the
 PSA Crypto API integration with the S200 secure subsystem.
@@ -64,7 +64,7 @@ EdgeLock2Go data storage. The data is unwrapped from the EL2GO blob and placed
 into the PSA keystore in plaintext when imported with `psa_import_key()`.
 The plaintext data may be retrieved by calling `psa_export_key()`.
 
-# Additional optional features
+## Additional optional features
 The ELE S200 PSA driver supports the following additional optional features with
 their respective Kconfig options:
 
@@ -75,7 +75,7 @@ their respective Kconfig options:
   On legacy SDK packages, please define the `CONFIG_ELE_S2XX_ENABLE_HASH_CONTEXT_IMPORT_EXPORT`
   macro when building your application.
 
-# Cryptographic Support for Given Key Locations
+## Cryptographic Support for Given Key Locations
 
 * Keyless algorithms
      * Hashes :
