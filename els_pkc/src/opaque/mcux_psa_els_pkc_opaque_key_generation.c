@@ -155,12 +155,31 @@ psa_status_t els_pkc_opaque_export_key(const psa_key_attributes_t *attributes,
     }
 #endif /* defined(PSA_CRYPTO_DRIVER_THREAD_EN) */
 
-    status = mcuxClPsaDriver_psa_driver_wrapper_exportKey(attributes,
-                                                        key_buffer,
-                                                        key_buffer_size,
-                                                        data,
-                                                        data_size,
-                                                        data_length);
+    psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
+
+    if (MCUXCLPSADRIVER_IS_S50_RFC3394_STORAGE(location))
+    {
+        /* The key buffer is the RFC3394-wrapped blob, which is the only exportable form of the key. */
+        if (data_size < key_buffer_size)
+        {
+            status = PSA_ERROR_BUFFER_TOO_SMALL;
+        }
+        else
+        {
+            (void)memcpy(data, key_buffer, key_buffer_size);
+            *data_length = key_buffer_size;
+            status       = PSA_SUCCESS;
+        }
+    }
+    else
+    {
+        status = mcuxClPsaDriver_psa_driver_wrapper_exportKey(attributes,
+                                                            key_buffer,
+                                                            key_buffer_size,
+                                                            data,
+                                                            data_size,
+                                                            data_length);
+    }
 
 #if defined(PSA_CRYPTO_DRIVER_THREAD_EN)
     if (mcux_mutex_unlock(&els_pkc_hwcrypto_mutex)) {
