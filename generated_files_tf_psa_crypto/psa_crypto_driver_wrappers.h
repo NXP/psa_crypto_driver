@@ -5560,7 +5560,8 @@ static inline psa_status_t psa_driver_wrapper_mac_compute(
                 attributes, key_buffer, key_buffer_size, alg,
                 input, input_length,
                 mac, mac_size, mac_length );
-            return( status );
+            if( status != PSA_ERROR_NOT_SUPPORTED )
+                return( status );
 #endif /* PSA_CRYPTO_DRIVER_CAAM */
 #if defined(PSA_CRYPTO_DRIVER_SGI)
             status = sgi_mac_compute( attributes, key_buffer, key_buffer_size, alg,
