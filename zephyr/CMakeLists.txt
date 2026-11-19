@@ -33,10 +33,10 @@ if(CONFIG_PSA_CRYPTO_DRIVER_ELE_S2XX)
     zephyr_include_directories("$<TARGET_PROPERTY:McuxPsaCryptoDriverEleS2xx,INTERFACE_INCLUDE_DIRECTORIES>")
 endif()
 
-if(CONFIG_PSA_CRYPTO_DRIVER_ELE_S4xx)
+if(CONFIG_PSA_CRYPTO_DRIVER_ELE_S1XX_4XX)
     add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/../ psa_crypto_driver)
-    target_link_libraries(app PUBLIC McuxPsaCryptoDriverEleS4xx)
-    zephyr_include_directories("$<TARGET_PROPERTY:McuxPsaCryptoDriverEleS4xx,INTERFACE_INCLUDE_DIRECTORIES>")
+    target_link_libraries(app PUBLIC McuxPsaCryptoDriverEleS1xx4xx)
+    zephyr_include_directories("$<TARGET_PROPERTY:McuxPsaCryptoDriverEleS1xx4xx,INTERFACE_INCLUDE_DIRECTORIES>")
 endif()
 
 if(CONFIG_PSA_CRYPTO_DRIVER_SGI_PKC)

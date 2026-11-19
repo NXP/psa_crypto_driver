@@ -52,8 +52,8 @@ config PSA_CRYPTO_DRIVER_ELE_S2XX
 	help
 	    Enables ELE S2XX support in psa-crypto-driver component.
 
-config PSA_CRYPTO_DRIVER_ELE_S4xx
-	bool "Enables ELE S4xx support in psa-crypto-driver"
+config PSA_CRYPTO_DRIVER_ELE_S1XX_4XX
+	bool "Enables ELE S1xx/S4xx support in psa-crypto-driver"
 	depends on MBEDTLS_PSA_CRYPTO_C && SOC_SERIES_IMXRT118X
 	select MBEDTLS_ASN1_WRITE_C
 	select MBEDTLS_BIGNUM_C
@@ -61,7 +61,7 @@ config PSA_CRYPTO_DRIVER_ELE_S4xx
 	select MBEDTLS_DECLARE_PRIVATE_IDENTIFIERS
 	default n
 	help
-	    Enables ELE S4xx support in psa-crypto-driver component.
+	    Enables ELE S1xx/S4xx support in psa-crypto-driver component.
 
 config PSA_CRYPTO_DRIVER_THREAD_EN
 	bool "Enables PSA Crypto Thread"

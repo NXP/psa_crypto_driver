@@ -29,7 +29,7 @@ In a Zephyr build the port layers are selected through Kconfig. Each option link
 | `CONFIG_PSA_CRYPTO_DRIVER_CAAM` | CAAM | `McuxPsaCryptoDriverCaam` |
 | `CONFIG_PSA_CRYPTO_DRIVER_DCP` | DCP | `McuxPsaCryptoDriverDcp` |
 | `CONFIG_PSA_CRYPTO_DRIVER_ELE_S2XX` | ELE S2XX | `McuxPsaCryptoDriverEleS2xx` |
-| `CONFIG_PSA_CRYPTO_DRIVER_ELE_S4xx` | ELE S4xx | `McuxPsaCryptoDriverEleS4xx` |
+| `CONFIG_PSA_CRYPTO_DRIVER_ELE_S1XX_4XX` | ELE S1xx/S4xx | `McuxPsaCryptoDriverEleS1xx4xx` |
 | `CONFIG_PSA_CRYPTO_DRIVER_CASPER_HASHCRYPT` | Casper / Hashcrypt | `McuxPsaDrvCasperHc` |
 
 These port layers provide hardware acceleration to Mbed TLS through the PSA crypto driver wrappers.

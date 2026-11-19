@@ -485,41 +485,50 @@ if(CONFIG_PSA_CRYPTO_DRIVER_ELE_S2XX)
 
 endif() # CONFIG_PSA_CRYPTO_DRIVER_ELE_S2XX #
 
-if(CONFIG_PSA_CRYPTO_DRIVER_ELE_S4xx)
-	message ("psa-crypto-driver-ele_s4xx module is included.")
+if(CONFIG_PSA_CRYPTO_DRIVER_ELE_S1XX_4XX)
+	message ("psa-crypto-driver-ele_s1xx_4xx module is included.")
 
 	# Creating new library
-	zephyr_library_named(McuxPsaCryptoDriverEleS4xx)
+	zephyr_library_named(McuxPsaCryptoDriverEleS1xx4xx)
 
 	# This ensures that even zephyr part will see these defines (e.g. MbedTLS module)
 	zephyr_compile_definitions(
-		PSA_CRYPTO_DRIVER_ELE_S4XX
+		PSA_CRYPTO_DRIVER_ELE_S1XX_4XX
 		PSA_CRYPTO_DRIVER_THREAD_EN
 		ELE_CACHE_HANDLING
 	)
 
+	# ELE runtime FW (ele_s1xx_4xx/mxrt1180b0alt-ahab-container.h)
+	target_compile_definitions(
+		McuxPsaCryptoDriverEleS1xx4xx
+		PRIVATE
+		ele_fw_header=mxrt1180b0alt-ahab-container.h
+		ele_fw=ele_fw_mxrt1180b0alt_ahab_container
+	)
+
 	### ELE Crypto ###
 	target_include_directories(
-		McuxPsaCryptoDriverEleS4xx
+		McuxPsaCryptoDriverEleS1xx4xx
 		PUBLIC
 		# ELE Crypto header files
 		${ZEPHYR_HAL_NXP_MODULE_DIR}/mcux/mcux-sdk-ng/components/ele_crypto/
 	)
 
 	target_sources(
-		McuxPsaCryptoDriverEleS4xx
+		McuxPsaCryptoDriverEleS1xx4xx
 		PRIVATE
 		${ZEPHYR_HAL_NXP_MODULE_DIR}/mcux/mcux-sdk-ng/components/ele_crypto/ele_crypto_internal.h
 		${ZEPHYR_HAL_NXP_MODULE_DIR}/mcux/mcux-sdk-ng/components/ele_crypto/ele_nvm_manager.c
 		${ZEPHYR_HAL_NXP_MODULE_DIR}/mcux/mcux-sdk-ng/components/ele_crypto/ele_nvm_manager.h
 		${ZEPHYR_HAL_NXP_MODULE_DIR}/mcux/mcux-sdk-ng/components/ele_crypto/ele_crypto.h
 		${ZEPHYR_HAL_NXP_MODULE_DIR}/mcux/mcux-sdk-ng/components/ele_crypto/ele_crypto.c
+		${ZEPHYR_HAL_NXP_MODULE_DIR}/mcux/mcux-sdk-ng/components/ele_crypto/ele_crypto_s400.c
 	)
 
 
 	### MbedTLS ###
 	target_include_directories(
-		McuxPsaCryptoDriverEleS4xx
+		McuxPsaCryptoDriverEleS1xx4xx
 		PUBLIC
 		# PSA crypto headers
 		${ZEPHYR_BASE}/modules/mbedtls/configs
@@ -537,12 +546,12 @@ if(CONFIG_PSA_CRYPTO_DRIVER_ELE_S4xx)
 
 	# PSA driver include paths
 	target_include_directories(
-		McuxPsaCryptoDriverEleS4xx
+		McuxPsaCryptoDriverEleS1xx4xx
 		PUBLIC
-		${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/
-		${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/include/common
-		${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/include/transparent
-		${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/include/opaque
+		${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/
+		${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/include/common
+		${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/include/transparent
+		${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/include/opaque
 		${PSA_CRYPTO_DRIVER_PATH}/osal/
 		${PSA_CRYPTO_DRIVER_PATH}/osal/zephyr/
 		${PSA_CRYPTO_DRIVER_PATH}/utils
@@ -550,45 +559,50 @@ if(CONFIG_PSA_CRYPTO_DRIVER_ELE_S4xx)
 
 	# PSA driver implementation
 	target_sources(
-		McuxPsaCryptoDriverEleS4xx
+		McuxPsaCryptoDriverEleS1xx4xx
 		PRIVATE
 		# Source
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/src/common/mcux_psa_s4xx_common_init.c
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/src/common/mcux_psa_s4xx_common_key_management.c
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/src/common/mcux_psa_s4xx_entropy.c
-        # ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/src/common/mcux_psa_s4xx_sdmmc_nvm_manager.c
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/src/common/mcux_psa_s4xx_zephyr_nvm_manager.c
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/src/transparent/mcux_psa_s4xx_asymmetric_signature.c
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/src/transparent/mcux_psa_s4xx_init.c
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/src/transparent/mcux_psa_s4xx_aead.c
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/src/transparent/mcux_psa_s4xx_hash.c
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/src/transparent/mcux_psa_s4xx_cipher.c
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/src/transparent/mcux_psa_s4xx_asymmetric_encryption.c
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/src/opaque/mcux_psa_s4xx_opaque_aead.c
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/src/opaque/mcux_psa_s4xx_opaque_asymmetric_signature.c
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/src/opaque/mcux_psa_s4xx_opaque_cipher.c
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/src/opaque/mcux_psa_s4xx_opaque_init.c
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/src/opaque/mcux_psa_s4xx_opaque_key_generation.c
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/src/opaque/mcux_psa_s4xx_opaque_mac.c
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/src/common/mcux_psa_s1xx_4xx_common_init.c
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/src/common/mcux_psa_s1xx_4xx_common_key_management.c
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/src/common/mcux_psa_s1xx_4xx_entropy.c
+        # ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/src/common/mcux_psa_s1xx_4xx_sdmmc_nvm_manager.c
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/src/common/mcux_psa_s1xx_4xx_zephyr_nvm_manager.c
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/src/transparent/mcux_psa_s1xx_4xx_asymmetric_signature.c
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/src/transparent/mcux_psa_s1xx_4xx_init.c
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/src/transparent/mcux_psa_s1xx_4xx_aead.c
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/src/transparent/mcux_psa_s1xx_4xx_hash.c
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/src/transparent/mcux_psa_s1xx_4xx_cipher.c
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/src/transparent/mcux_psa_s1xx_4xx_asymmetric_encryption.c
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/src/transparent/mcux_psa_s1xx_4xx_key_agreement.c
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/src/opaque/mcux_psa_s1xx_4xx_opaque_aead.c
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/src/opaque/mcux_psa_s1xx_4xx_opaque_asymmetric_signature.c
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/src/opaque/mcux_psa_s1xx_4xx_opaque_cipher.c
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/src/opaque/mcux_psa_s1xx_4xx_opaque_init.c
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/src/opaque/mcux_psa_s1xx_4xx_opaque_key_generation.c
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/src/opaque/mcux_psa_s1xx_4xx_opaque_mac.c
 
         # Include
-		${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/ele_s4xx_crypto_primitives.h
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/include/common/mcux_psa_s4xx_common_init.h
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/include/common/mcux_psa_s4xx_common_key_management.h
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/include/common/mcux_psa_s4xx_entropy.h
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/include/common/mcux_psa_s4xx_sdmmc_nvm_manager.h
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/include/transparent/mcux_psa_s4xx_init.h
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/include/transparent/mcux_psa_s4xx_hash.h
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/include/transparent/mcux_psa_s4xx_aead.h
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/include/transparent/mcux_psa_s4xx_cipher.h
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/include/transparent/mcux_psa_s4xx_asymmetric_encryption.h
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/include/transparent/mcux_psa_s4xx_asymmetric_signature.h
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/include/opaque/mcux_psa_s4xx_opaque_aead.h
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/include/opaque/mcux_psa_s4xx_opaque_asymmetric_signature.h
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/include/opaque/mcux_psa_s4xx_opaque_cipher.h
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/include/opaque/mcux_psa_s4xx_opaque_init.h
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/include/opaque/mcux_psa_s4xx_opaque_key_generation.h
-        ${PSA_CRYPTO_DRIVER_PATH}/ele_s4xx/include/opaque/mcux_psa_s4xx_opaque_mac.h
+		${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/ele_s1xx_4xx.h
+		${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/ele_s1xx_4xx_crypto_primitives.h
+		${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/mxrt1180b0alt-ahab-container.h
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/include/common/mcux_psa_s1xx_4xx_common_init.h
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/include/common/mcux_psa_s1xx_4xx_common_key_management.h
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/include/common/mcux_psa_s1xx_4xx_entropy.h
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/include/common/mcux_psa_s1xx_4xx_sdmmc_nvm_manager.h
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/include/common/mcux_psa_s1xx_4xx_zephyr_nvm_manager.h
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/include/transparent/mcux_psa_s1xx_4xx_init.h
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/include/transparent/mcux_psa_s1xx_4xx_hash.h
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/include/transparent/mcux_psa_s1xx_4xx_aead.h
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/include/transparent/mcux_psa_s1xx_4xx_cipher.h
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/include/transparent/mcux_psa_s1xx_4xx_asymmetric_encryption.h
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/include/transparent/mcux_psa_s1xx_4xx_asymmetric_signature.h
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/include/transparent/mcux_psa_s1xx_4xx_key_agreement.h
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/include/opaque/mcux_psa_s1xx_4xx_opaque_aead.h
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/include/opaque/mcux_psa_s1xx_4xx_opaque_asymmetric_signature.h
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/include/opaque/mcux_psa_s1xx_4xx_opaque_cipher.h
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/include/opaque/mcux_psa_s1xx_4xx_opaque_init.h
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/include/opaque/mcux_psa_s1xx_4xx_opaque_key_generation.h
+        ${PSA_CRYPTO_DRIVER_PATH}/ele_s1xx_4xx/include/opaque/mcux_psa_s1xx_4xx_opaque_mac.h
 	)
 
 	# Adding OSAL for Zephyr Mutexes
@@ -596,9 +610,9 @@ if(CONFIG_PSA_CRYPTO_DRIVER_ELE_S4xx)
 
 	# We must ensure we link this library into zephyr_interface,
 	# otherwise we won't get compile options defined in Zephyr
-	target_link_libraries(McuxPsaCryptoDriverEleS4xx PUBLIC zephyr_interface)
+	target_link_libraries(McuxPsaCryptoDriverEleS1xx4xx PUBLIC zephyr_interface)
 
-endif() # CONFIG_PSA_CRYPTO_DRIVER_ELE_S4xx #
+endif() # CONFIG_PSA_CRYPTO_DRIVER_ELE_S1XX_4XX #
 
 if(CONFIG_PSA_CRYPTO_DRIVER_DCP)
 

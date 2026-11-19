@@ -30,8 +30,11 @@ static psa_status_t check_generic_aead_alg(psa_algorithm_t alg,
                                            generic_aead_algo_t *ele_alg)
 {
     psa_algorithm_t default_alg = PSA_ALG_AEAD_WITH_DEFAULT_LENGTH_TAG(alg);
+#if defined(PSA_WANT_ALG_CCM) || defined(PSA_WANT_ALG_GCM)
+    /* Only needed for the tag length check, which exists only for CCM/GCM */
     size_t tag_length = PSA_ALG_AEAD_GET_TAG_LENGTH(alg);
     size_t valid_tag_lengths[VALID_TAG_LENGTH_SIZE];
+#endif /* PSA_WANT_ALG_CCM || PSA_WANT_ALG_GCM */
 
     /* Only AES key type is supported, first check for that */
     switch (key_type) {

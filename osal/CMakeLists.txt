@@ -58,9 +58,9 @@ target_sources(
 )
 endif() # CONFIG_PSA_CRYPTO_DRIVER_ELE_S2XX
 
-if(CONFIG_PSA_CRYPTO_DRIVER_ELE_S4xx)
+if(CONFIG_PSA_CRYPTO_DRIVER_ELE_S1XX_4XX)
 target_include_directories(
-    McuxPsaCryptoDriverEleS4xx
+    McuxPsaCryptoDriverEleS1xx4xx
     PUBLIC
         ${CMAKE_CURRENT_LIST_DIR}/.
         #baremetal
@@ -69,14 +69,14 @@ target_include_directories(
 )
 
 target_sources(
-    McuxPsaCryptoDriverEleS4xx
+    McuxPsaCryptoDriverEleS1xx4xx
     PRIVATE
         #baremetal/osal_mutex.c
         #frtos/osal_mutex.c
         zephyr/osal_mutex.c
         zephyr/threading_alt.c
 )
-endif() # CONFIG_PSA_CRYPTO_DRIVER_ELE_S4xx
+endif() # CONFIG_PSA_CRYPTO_DRIVER_ELE_S1XX_4XX
 
 if(CONFIG_MCUX_PSA_CRYPTO_DRIVER_ELS_PKC)
 
