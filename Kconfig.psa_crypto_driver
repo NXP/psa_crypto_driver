@@ -175,8 +175,8 @@
         # driver explicitly.
         default y if (MCUX_COMPONENT_middleware.mbedtls.tf_psa_crypto || \
                       MCUX_COMPONENT_middleware.mbedtls3x) && \
-                     (MCUX_COMPONENT_component.psa_crypto_driver.ele_s1xx_4xx.soc_s100 || \
-                      MCUX_COMPONENT_component.psa_crypto_driver.ele_s1xx_4xx.soc_s400)
+                     (MCUX_DEPENDENCY_COMPONENT_component.psa_crypto_driver.ele_s1xx_4xx.soc_s100 || \
+                      MCUX_DEPENDENCY_COMPONENT_component.psa_crypto_driver.ele_s1xx_4xx.soc_s400)
 
 
         select MCUX_COMPONENT_component.psa_crypto_driver
@@ -187,8 +187,8 @@
         select MCUX_COMPONENT_component.psa_crypto_driver.ele_s1xx_4xx_transparent
         # Default EdgeLock firmware container per SoC (imply = overridable default,
         # so the user can still change or unselect the FW).
-        imply MCUX_COMPONENT_component.edgelock.s100.rt2660a0_ele_container if MCUX_COMPONENT_component.psa_crypto_driver.ele_s1xx_4xx.soc_s100
-        imply MCUX_COMPONENT_component.edgelock.s400.mxrt1180b0alt_ahab_container if MCUX_COMPONENT_component.psa_crypto_driver.ele_s1xx_4xx.soc_s400
+        imply MCUX_COMPONENT_component.edgelock.s100.rt2660a0_ele_container if MCUX_DEPENDENCY_COMPONENT_component.psa_crypto_driver.ele_s1xx_4xx.soc_s100
+        imply MCUX_COMPONENT_component.edgelock.s400.mxrt1180b0alt_ahab_container if MCUX_DEPENDENCY_COMPONENT_component.psa_crypto_driver.ele_s1xx_4xx.soc_s400
 
     #### Top ELE S400 driver (backward-compatibility) ###
     config MCUX_COMPONENT_component.psa_crypto_driver.ele_s4xx_psa
@@ -201,11 +201,11 @@
         select MCUX_COMPONENT_component.psa_crypto_driver.ele_s1xx_4xx
 
     #### HW decision check (so we maintain just one place) ###
-    config MCUX_COMPONENT_component.psa_crypto_driver.ele_s1xx_4xx.soc_s100
+    config MCUX_DEPENDENCY_COMPONENT_component.psa_crypto_driver.ele_s1xx_4xx.soc_s100
         bool
         default y if MCUX_HW_DEVICE_ID_MIMXRT2663xxxxx
 
-    config MCUX_COMPONENT_component.psa_crypto_driver.ele_s1xx_4xx.soc_s400
+    config MCUX_DEPENDENCY_COMPONENT_component.psa_crypto_driver.ele_s1xx_4xx.soc_s400
         bool
         default y if MCUX_HW_DEVICE_ID_MIMXRT1181xxxxx || MCUX_HW_DEVICE_ID_MIMXRT1182xxxxx || MCUX_HW_DEVICE_ID_MIMXRT1183xxxxx || MCUX_HW_DEVICE_ID_MIMXRT1184xxxxx || MCUX_HW_DEVICE_ID_MIMXRT1185xxxxx || MCUX_HW_DEVICE_ID_MIMXRT1186xxxxx || MCUX_HW_DEVICE_ID_MIMXRT1187xxxxx || MCUX_HW_DEVICE_ID_MIMXRT1189xxxxx || MCUX_HW_DEVICE_ID_MIMXRT118Cxxxxx || MCUX_HW_DEVICE_ID_MIMXRT118Dxxxxx || MCUX_HW_DEVICE_ID_MIMXRT118Exxxxx
 
