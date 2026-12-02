@@ -107,6 +107,11 @@ psa_status_t caam_common_mac_compute_internal(const psa_key_attributes_t *attrib
     if ((mac == NULL) || (mac_length == 0u)) {
         return PSA_ERROR_INVALID_ARGUMENT;
     }
+        
+    /* Check if alg is HMAC and if it's truncated */
+    if((PSA_MAC_TRUNCATED_LENGTH(alg) != 0) && (PSA_ALG_IS_HMAC(alg))) {
+        return PSA_ERROR_NOT_SUPPORTED;
+    }
 
     /* Check key type and get ele algorithm */
     status = psa_to_caam_mac_alg(alg, key_type, &caam_alg);
